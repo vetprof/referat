@@ -104,7 +104,7 @@
 
     function normalizeStudent(student, id) {
         return {
-            id: String(student.id || id || makeId()),
+            id: String(id || student.id || makeId()),
             course: String(student.course ?? student.bosqich ?? ""),
             group: String(student.group ?? student.guruh ?? "").trim(),
             name: String(
@@ -113,9 +113,11 @@
         };
     }
 
+    // MUHIM: Firebase kaliti birinchi o'rinda turadi.
+    // Admin amallari aynan shu ID orqali bajariladi.
     function normalizeRegistration(record, id) {
         return {
-            id: String(record.id || id || makeId()),
+            id: String(id || record.id || makeId()),
             number: String(record.number || record.raqam || ""),
             studentId: String(record.studentId || ""),
             student: String(record.student || record.name || record.fio || ""),
@@ -126,7 +128,8 @@
             date: String(record.date || record.sana || ""),
             status: record.status === "approved" ? "approved" : "pending",
             approvedAt: record.approvedAt || null,
-            approvedBy: String(record.approvedBy || "")
+            approvedBy: String(record.approvedBy || ""),
+            createdAt: record.createdAt || null
         };
     }
 
@@ -149,7 +152,10 @@
 
         data.registrations.forEach(record => {
             const match = String(record.number).match(/REF-\d{4}-(\d+)/);
-            if (match) maximum = Math.max(maximum, Number(match[1]));
+
+            if (match) {
+                maximum = Math.max(maximum, Number(match[1]));
+            }
         });
 
         return maximum;
@@ -159,13 +165,19 @@
         if (!button) return;
 
         if (loading) {
-            button.dataset.originalText = button.textContent;
+            if (!button.dataset.originalText) {
+                button.dataset.originalText = button.textContent;
+            }
+
             button.disabled = true;
             button.textContent = loadingText;
         } else {
             button.disabled = false;
-            button.textContent =
-                button.dataset.originalText || button.textContent;
+
+            if (button.dataset.originalText) {
+                button.textContent = button.dataset.originalText;
+                delete button.dataset.originalText;
+            }
         }
     }
 
@@ -176,7 +188,7 @@
     }
 
     // ==========================================
-    // 3. REGISTRATSIYA MUVAFFAQIYAT OYNASI
+    // 3. MUVAFFAQIYAT OYNASI
     // ==========================================
 
     function createSuccessModal() {
@@ -301,7 +313,7 @@
     });
 
     // ==========================================
-    // 4. FIREBASE AUTHENTICATION
+    // 4. AUTHENTICATION
     // ==========================================
 
     auth.onAuthStateChanged(async user => {
@@ -321,14 +333,14 @@
         }
 
         if (isAdmin) {
-            $("loginView").classList.add("hidden");
-            $("adminView").classList.remove("hidden");
+            $("loginView")?.classList.add("hidden");
+            $("adminView")?.classList.remove("hidden");
 
             await initializeAdminCounter();
             renderAdmin();
         } else {
-            $("loginView").classList.remove("hidden");
-            $("adminView").classList.add("hidden");
+            $("loginView")?.classList.remove("hidden");
+            $("adminView")?.classList.add("hidden");
         }
     });
 
@@ -339,7 +351,7 @@
     });
 
     // ==========================================
-    // 5. FIREBASE MA'LUMOTLARINI O‘QISH
+    // 5. FIREBASE MA'LUMOTLARINI O'QISH
     // ==========================================
 
     function startDatabaseListeners() {
@@ -352,7 +364,11 @@
         });
 
         db.ref("students").on("value", snapshot => {
-            data.students = objectToArray(snapshot.val(), normalizeStudent);
+            data.students = objectToArray(
+                snapshot.val(),
+                normalizeStudent
+            );
+
             studentsLoaded = true;
 
             data.students.sort((a, b) =>
@@ -385,7 +401,7 @@
             renderAdminRecords();
         }, error => {
             console.error(error);
-            notify("Registratsiyalarni yuklashda xatolik.");
+            notify("Registratsiyalarni yuklashda xatolik: " + error.message);
         });
     }
 
@@ -457,9 +473,11 @@
     }
 
     function refreshStudents() {
-        const course = $("courseSelect").value;
-        const group = $("groupSelect").value;
+        const course = $("courseSelect")?.value;
+        const group = $("groupSelect")?.value;
         const select = $("studentSelect");
+
+        if (!select) return;
 
         select.innerHTML =
             '<option value="">Talabani tanlang</option>';
@@ -479,14 +497,14 @@
         select.disabled = students.length === 0;
     }
 
-    $("courseSelect").addEventListener("change", refreshGroups);
-    $("groupSelect").addEventListener("change", refreshStudents);
+    $("courseSelect")?.addEventListener("change", refreshGroups);
+    $("groupSelect")?.addEventListener("change", refreshStudents);
 
     // ==========================================
     // 8. YANGI REGISTRATSIYA
     // ==========================================
 
-    $("registrationForm").addEventListener("submit", async event => {
+    $("registrationForm")?.addEventListener("submit", async event => {
         event.preventDefault();
 
         if (!currentUser) {
@@ -500,7 +518,7 @@
         }
 
         const student = data.students.find(item =>
-            item.id === $("studentSelect").value
+            item.id === $("studentSelect")?.value
         );
 
         if (!student) {
@@ -508,8 +526,8 @@
             return;
         }
 
-        const topic = $("topicInput").value.trim();
-        const teacher = $("teacherInput").value.trim();
+        const topic = $("topicInput")?.value.trim();
+        const teacher = $("teacherInput")?.value.trim();
 
         if (!topic || !teacher) {
             showMessage("formMessage", "Barcha maydonlarni to‘ldiring.", true);
@@ -533,8 +551,12 @@
             const serial = Number(result.snapshot.val());
             const year = new Date().getFullYear();
 
+            // MUHIM: avval Firebase kaliti yaratiladi.
+            // Registratsiya ID ham aynan shu kalitga teng bo'ladi.
+            const newRef = db.ref("registrations").push();
+
             const registration = {
-                id: makeId(),
+                id: newRef.key,
                 number: "REF-" + year + "-" + String(serial).padStart(5, "0"),
                 studentId: student.id,
                 student: student.name,
@@ -549,7 +571,6 @@
                 createdAt: firebase.database.ServerValue.TIMESTAMP
             };
 
-            const newRef = db.ref("registrations").push();
             await newRef.set(registration);
 
             $("registrationForm").reset();
@@ -631,22 +652,22 @@
         }
     }
 
-    $("searchInput").addEventListener("input", renderRegistrations);
-    $("filterCourse").addEventListener("change", renderRegistrations);
+    $("searchInput")?.addEventListener("input", renderRegistrations);
+    $("filterCourse")?.addEventListener("change", renderRegistrations);
 
     // ==========================================
     // 10. ADMIN MODALI
     // ==========================================
 
-    $("adminOpenBtn").addEventListener("click", () => {
-        $("adminModal").classList.remove("hidden");
+    $("adminOpenBtn")?.addEventListener("click", () => {
+        $("adminModal")?.classList.remove("hidden");
     });
 
-    $("adminCloseBtn").addEventListener("click", () => {
-        $("adminModal").classList.add("hidden");
+    $("adminCloseBtn")?.addEventListener("click", () => {
+        $("adminModal")?.classList.add("hidden");
     });
 
-    $("adminModal").addEventListener("click", event => {
+    $("adminModal")?.addEventListener("click", event => {
         if (event.target === $("adminModal")) {
             $("adminModal").classList.add("hidden");
         }
@@ -656,11 +677,11 @@
     // 11. ADMIN LOGIN
     // ==========================================
 
-    $("loginForm").addEventListener("submit", async event => {
+    $("loginForm")?.addEventListener("submit", async event => {
         event.preventDefault();
 
-        const login = $("adminLogin").value.trim();
-        const password = $("adminPassword").value;
+        const login = $("adminLogin")?.value.trim();
+        const password = $("adminPassword")?.value;
         const button = $("loginForm").querySelector('button[type="submit"]');
 
         if (!login || !password) {
@@ -691,11 +712,13 @@
 
             isAdmin = true;
 
-            $("loginView").classList.add("hidden");
-            $("adminView").classList.remove("hidden");
+            $("loginView")?.classList.add("hidden");
+            $("adminView")?.classList.remove("hidden");
             $("adminPassword").value = "";
 
+            await initializeAdminCounter();
             renderAdmin();
+
             notify("Administrator paneliga xush kelibsiz.");
 
         } catch (error) {
@@ -726,16 +749,19 @@
     // 12. ADMIN LOGOUT
     // ==========================================
 
-    $("logoutBtn").addEventListener("click", async () => {
+    $("logoutBtn")?.addEventListener("click", async () => {
         try {
             await auth.signOut();
             await auth.signInAnonymously();
 
             isAdmin = false;
 
-            $("adminView").classList.add("hidden");
-            $("loginView").classList.remove("hidden");
-            $("adminPassword").value = "";
+            $("adminView")?.classList.add("hidden");
+            $("loginView")?.classList.remove("hidden");
+
+            if ($("adminPassword")) {
+                $("adminPassword").value = "";
+            }
 
             notify("Admin hisobidan chiqildi.");
         } catch (error) {
@@ -774,7 +800,7 @@
     }
 
     // ==========================================
-    // 14. TALABALAR RO‘YXATI
+    // 14. TALABALAR RO'YXATI
     // ==========================================
 
     function renderStudents() {
@@ -820,10 +846,10 @@
     }
 
     // ==========================================
-    // 15. TALABA QO‘SHISH VA TAHRIRLASH
+    // 15. TALABA QO'SHISH VA TAHRIRLASH
     // ==========================================
 
-    $("studentForm").addEventListener("submit", async event => {
+    $("studentForm")?.addEventListener("submit", async event => {
         event.preventDefault();
 
         if (!isAdmin) {
@@ -879,7 +905,7 @@
         $("adminStudentName").value = student.name;
 
         $("saveStudentBtn").textContent = "Saqlash";
-        $("cancelStudentEdit").classList.remove("hidden");
+        $("cancelStudentEdit")?.classList.remove("hidden");
 
         $("studentForm").scrollIntoView({
             behavior: "smooth",
@@ -888,13 +914,17 @@
     }
 
     function resetStudentForm() {
-        $("studentForm").reset();
-        $("studentEditId").value = "";
-        $("saveStudentBtn").textContent = "Talabani qo‘shish";
-        $("cancelStudentEdit").classList.add("hidden");
+        $("studentForm")?.reset();
+
+        if ($("studentEditId")) $("studentEditId").value = "";
+        if ($("saveStudentBtn")) {
+            $("saveStudentBtn").textContent = "Talabani qo‘shish";
+        }
+
+        $("cancelStudentEdit")?.classList.add("hidden");
     }
 
-    $("cancelStudentEdit").addEventListener("click", resetStudentForm);
+    $("cancelStudentEdit")?.addEventListener("click", resetStudentForm);
 
     async function deleteStudent(id) {
         if (!isAdmin) return;
@@ -913,12 +943,12 @@
             notify("Talaba o‘chirildi.");
         } catch (error) {
             console.error(error);
-            notify("O‘chirishda xatolik yuz berdi.");
+            notify("O‘chirishda xatolik: " + error.message);
         }
     }
 
     // ==========================================
-    // 16. ADMIN REGISTRATSIYALAR RO‘YXATI
+    // 16. ADMIN REGISTRATSIYALAR JADVALI
     // ==========================================
 
     function renderAdminRecords() {
@@ -961,7 +991,7 @@
                                 </button>
                             ` : `
                                 <span style="color:#16834a;font-weight:700;">
-                                    Tasdiqlangan
+                                    ✓ Tasdiqlangan
                                 </span>
                             `}
 
@@ -983,21 +1013,36 @@
             `;
         }).join("");
 
+        // Tasdiqlash tugmalari
         body.querySelectorAll("[data-record-approve]").forEach(button => {
-            button.addEventListener("click", () => {
-                approveRecord(button.dataset.recordApprove);
+            button.addEventListener("click", async () => {
+                setButtonLoading(button, true, "Tasdiqlanmoqda...");
+
+                try {
+                    await approveRecord(button.dataset.recordApprove);
+                } finally {
+                    setButtonLoading(button, false);
+                }
             });
         });
 
+        // Tahrirlash tugmalari
         body.querySelectorAll("[data-record-edit]").forEach(button => {
             button.addEventListener("click", () => {
                 editRecord(button.dataset.recordEdit);
             });
         });
 
+        // O'chirish tugmalari
         body.querySelectorAll("[data-record-delete]").forEach(button => {
-            button.addEventListener("click", () => {
-                deleteRecord(button.dataset.recordDelete);
+            button.addEventListener("click", async () => {
+                setButtonLoading(button, true, "O‘chirilmoqda...");
+
+                try {
+                    await deleteRecord(button.dataset.recordDelete);
+                } finally {
+                    setButtonLoading(button, false);
+                }
             });
         });
     }
@@ -1007,7 +1052,7 @@
     // ==========================================
 
     async function approveRecord(id) {
-        if (!isAdmin) {
+        if (!isAdmin || auth.currentUser?.uid !== ADMIN_UID) {
             notify("Bu amal faqat administrator uchun.");
             return;
         }
@@ -1039,7 +1084,7 @@
 
             notify("Registratsiya muvaffaqiyatli qabul qilindi.");
         } catch (error) {
-            console.error(error);
+            console.error("Approve error:", error);
             notify("Tasdiqlashda xatolik: " + error.message);
         }
     }
@@ -1049,10 +1094,16 @@
     // ==========================================
 
     async function editRecord(id) {
-        if (!isAdmin) return;
+        if (!isAdmin || auth.currentUser?.uid !== ADMIN_UID) {
+            notify("Bu amal faqat administrator uchun.");
+            return;
+        }
 
         const record = data.registrations.find(item => item.id === id);
-        if (!record) return;
+        if (!record) {
+            notify("Registratsiya topilmadi.");
+            return;
+        }
 
         const topic = prompt("Referat mavzusi:", record.topic);
         if (topic === null) return;
@@ -1068,7 +1119,9 @@
         try {
             await db.ref("registrations/" + id).update({
                 topic: topic.trim(),
-                teacher: teacher.trim()
+                teacher: teacher.trim(),
+                editedAt: firebase.database.ServerValue.TIMESTAMP,
+                editedBy: ADMIN_UID
             });
 
             notify(
@@ -1077,17 +1130,20 @@
                     : "Registratsiya yangilandi."
             );
         } catch (error) {
-            console.error(error);
-            notify("Yangilashda xatolik yuz berdi.");
+            console.error("Edit registration error:", error);
+            notify("Tahrirlashda xatolik: " + error.message);
         }
     }
 
     // ==========================================
-    // 19. REGISTRATSIYANI O‘CHIRISH
+    // 19. REGISTRATSIYANI O'CHIRISH
     // ==========================================
 
     async function deleteRecord(id) {
-        if (!isAdmin) return;
+        if (!isAdmin || auth.currentUser?.uid !== ADMIN_UID) {
+            notify("Bu amal faqat administrator uchun.");
+            return;
+        }
 
         const record = data.registrations.find(item => item.id === id);
 
@@ -1096,7 +1152,6 @@
             return;
         }
 
-        // Qabul qilingan registratsiyani o‘chirish taqiqlanadi.
         if (record.status === "approved") {
             notify("Qabul qilingan registratsiyani o‘chirib bo‘lmaydi.");
             return;
@@ -1109,14 +1164,14 @@
         }
 
         try {
-            // Faqat yozuv o‘chiriladi.
-            // meta/lastNumber hisoblagichi o‘zgarmaydi.
+            // Faqat shu yozuv o'chiriladi.
+            // Hisoblagich hech qachon kamaytirilmaydi.
             await db.ref("registrations/" + id).remove();
 
             notify("Registratsiya o‘chirildi. Boshqa raqamlar o‘zgarmaydi.");
         } catch (error) {
-            console.error(error);
-            notify("O‘chirishda xatolik yuz berdi.");
+            console.error("Delete registration error:", error);
+            notify("O‘chirishda xatolik: " + error.message);
         }
     }
 
@@ -1147,7 +1202,7 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    $("exportStudentsBtn").addEventListener("click", () => {
+    $("exportStudentsBtn")?.addEventListener("click", () => {
         if (!isAdmin) return;
 
         downloadCSV("talabalar.csv", [
@@ -1160,7 +1215,7 @@
         ]);
     });
 
-    $("exportRecordsBtn").addEventListener("click", () => {
+    $("exportRecordsBtn")?.addEventListener("click", () => {
         if (!isAdmin) return;
 
         downloadCSV("registratsiyalar.csv", [
@@ -1190,6 +1245,7 @@
             }
 
             const script = document.createElement("script");
+
             script.src =
                 "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
 
@@ -1209,7 +1265,7 @@
     }
 
     // ==========================================
-    // 22. CSV/TXT FAYLNI O‘QISH
+    // 22. CSV/TXT FAYLNI O'QISH
     // ==========================================
 
     function parseStudentCSV(text) {
@@ -1224,6 +1280,7 @@
 
         delimiters.forEach(item => {
             const count = firstLine.split(item).length;
+
             if (count > maxCount) {
                 maxCount = count;
                 delimiter = item;
@@ -1263,13 +1320,14 @@
         }
 
         row.push(value.trim());
+
         if (row.some(cell => cell !== "")) rows.push(row);
 
         return rows;
     }
 
     // ==========================================
-    // 23. EXCEL/CSV FAYLINI O‘QISH
+    // 23. EXCEL/CSV FAYLINI O'QISH
     // ==========================================
 
     async function readStudentFile(file) {
@@ -1330,7 +1388,6 @@
 
     function getImportedCourse(courseValue, groupValue) {
         const courseText = String(courseValue ?? "").trim();
-
         const courseMatch = courseText.match(/^[1-5](?:\D|$)/);
 
         if (courseMatch) {
@@ -1340,16 +1397,13 @@
         const group = cleanImportedGroup(groupValue);
         const groupMatch = group.match(/^([1-5])\d{2}$/);
 
-        if (groupMatch) {
-            return groupMatch[1];
-        }
+        if (groupMatch) return groupMatch[1];
 
         return "";
     }
 
     // ==========================================
-    // 25. UCHTA USTUNNI ANIQLASH
-    // F.I.Sh. | BOSQICH | GURUH
+    // 25. USTUNLARNI ANIQLASH
     // ==========================================
 
     function normalizeHeader(value) {
@@ -1436,7 +1490,6 @@
             const name = cleanImportedName(row[columns.nameIndex]);
             const courseValue = row[columns.courseIndex];
             const group = cleanImportedGroup(row[columns.groupIndex]);
-
             const course = getImportedCourse(courseValue, group);
 
             if (!name || !group || !course) {
@@ -1547,10 +1600,8 @@
 
                     try {
                         await db.ref("students/" + student.id).set(student);
-
                         existingKeys.add(key);
                         added++;
-
                     } catch (error) {
                         console.error("Talaba yuklash xatosi:", error);
                         failed++;
@@ -1586,7 +1637,7 @@
     }
 
     // ==========================================
-    // 29. ESKI LOCALSTORAGE MA'LUMOTLARINI KO‘CHIRISH
+    // 29. ESKI LOCALSTORAGE MA'LUMOTLARINI KO'CHIRISH
     // ==========================================
 
     async function migrateOldData() {
@@ -1655,7 +1706,10 @@
             }
 
             for (const oldRecord of oldRecords) {
-                const record = normalizeRegistration(oldRecord, oldRecord.id);
+                const record = normalizeRegistration(
+                    oldRecord,
+                    oldRecord.id
+                );
 
                 if (!record.number && !record.topic) continue;
 
@@ -1670,10 +1724,11 @@
 
                 if (exists) continue;
 
-                const id = makeId();
-                record.id = id;
+                // Yangi Firebase kaliti yaratiladi va ID unga tenglanadi.
+                const newRef = db.ref("registrations").push();
+                record.id = newRef.key;
 
-                await db.ref("registrations/" + id).set(record);
+                await newRef.set(record);
                 recordsAdded++;
             }
 
@@ -1694,6 +1749,7 @@
     }
 
     const migrateButton = $("migrateLocalBtn");
+
     if (migrateButton) {
         migrateButton.addEventListener("click", migrateOldData);
     }
@@ -1709,15 +1765,16 @@
             const counterRef = db.ref("meta/lastNumber");
             const snapshot = await counterRef.once("value");
 
-            if (snapshot.val() === null) {
-                const maxNumber = getMaxRegistrationNumber();
+            const current = Number(snapshot.val()) || 0;
+            const maximum = getMaxRegistrationNumber();
 
-                if (maxNumber > 0) {
-                    await counterRef.transaction(current => {
-                        if (current === null) return maxNumber;
-                        return current;
-                    });
-                }
+            // Hisoblagich mavjud raqamlardan kichik bo'lsa,
+            // uni faqat yuqoriga ko'taramiz.
+            if (maximum > current) {
+                await counterRef.transaction(value => {
+                    const currentValue = Number(value) || 0;
+                    return Math.max(currentValue, maximum);
+                });
             }
         } catch (error) {
             console.error("Counter initialization:", error);
@@ -1728,7 +1785,7 @@
     // 31. ADMIN PAROLINI ALMASHTIRISH
     // ==========================================
 
-    $("passwordForm").addEventListener("submit", async event => {
+    $("passwordForm")?.addEventListener("submit", async event => {
         event.preventDefault();
 
         if (!isAdmin || !auth.currentUser) {
