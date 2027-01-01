@@ -39,6 +39,7 @@
 
     let toastTimer = null;
     let listenersStarted = false;
+    let studentsLoaded = false;
 
     // ==========================================
     // 2. YORDAMCHI FUNKSIYALAR
@@ -69,7 +70,10 @@
 
     function notify(message) {
         const toast = $("toast");
-        if (!toast) return;
+        if (!toast) {
+            alert(message);
+            return;
+        }
 
         toast.textContent = message;
         toast.classList.add("show");
@@ -78,7 +82,7 @@
 
         toastTimer = setTimeout(() => {
             toast.classList.remove("show");
-        }, 4000);
+        }, 5000);
     }
 
     function showMessage(id, message, isError = false) {
@@ -102,7 +106,9 @@
             id: String(student.id || id || makeId()),
             course: String(student.course ?? student.bosqich ?? ""),
             group: String(student.group ?? student.guruh ?? "").trim(),
-            name: String(student.name ?? student.student ?? student.fio ?? "").trim()
+            name: String(
+                student.name ?? student.student ?? student.fio ?? ""
+            ).trim()
         };
     }
 
@@ -139,9 +145,7 @@
 
         data.registrations.forEach(record => {
             const match = String(record.number).match(/REF-\d{4}-(\d+)/);
-            if (match) {
-                maximum = Math.max(maximum, Number(match[1]));
-            }
+            if (match) maximum = Math.max(maximum, Number(match[1]));
         });
 
         return maximum;
@@ -221,24 +225,15 @@
 
     successStyle.textContent = `
         #registrationSuccessModal {
-            position:fixed;
-            inset:0;
-            z-index:99999;
-            display:none;
-            align-items:center;
-            justify-content:center;
-            padding:20px;
-            background:rgba(10,25,45,.68);
+            position:fixed; inset:0; z-index:99999;
+            display:none; align-items:center; justify-content:center;
+            padding:20px; background:rgba(10,25,45,.68);
             backdrop-filter:blur(5px);
         }
         #registrationSuccessModal.active {display:flex}
         .success-modal-card {
-            width:100%;
-            max-width:440px;
-            padding:32px 26px;
-            border-radius:22px;
-            background:#fff;
-            text-align:center;
+            width:100%; max-width:440px; padding:32px 26px;
+            border-radius:22px; background:#fff; text-align:center;
             box-shadow:0 25px 70px rgba(0,0,0,.22);
             animation:successAppear .25s ease;
         }
@@ -253,21 +248,20 @@
             color:#16a05d;font-size:42px;font-weight:800;
         }
         .success-modal-card h2 {
-            margin:0 0 10px;color:#123b70;
-            font-size:23px;line-height:1.35;
+            margin:0 0 10px;color:#123b70;font-size:23px;
+            line-height:1.35;
         }
         .success-description {
             margin:0 0 24px;color:#718096;font-size:14px;
         }
         .success-info,.success-number-box {
-            padding:16px;margin-bottom:12px;
-            border-radius:12px;text-align:left;
+            padding:16px;margin-bottom:12px;border-radius:12px;
+            text-align:left;
         }
         .success-info {background:#f3f7fc}
         .success-number-box {background:#eaf4ff;border:1px solid #cfe4ff}
         .success-info span,.success-number-box span {
-            display:block;margin-bottom:7px;
-            color:#718096;font-size:12px;
+            display:block;margin-bottom:7px;color:#718096;font-size:12px;
         }
         .success-info strong {
             display:block;color:#123b70;font-size:16px;
@@ -349,6 +343,7 @@
 
         db.ref("students").on("value", snapshot => {
             data.students = objectToArray(snapshot.val(), normalizeStudent);
+            studentsLoaded = true;
 
             data.students.sort((a, b) =>
                 Number(a.course) - Number(b.course) ||
@@ -361,7 +356,7 @@
             renderStudents();
         }, error => {
             console.error(error);
-            notify("Talabalar bazasini o‘qishda xatolik.");
+            notify("Talabalar bazasini o‘qishda xatolik: " + error.message);
         });
 
         db.ref("registrations").on("value", snapshot => {
@@ -413,9 +408,13 @@
     // ==========================================
 
     function refreshGroups() {
-        const course = $("courseSelect").value;
+        const courseSelect = $("courseSelect");
         const groupSelect = $("groupSelect");
         const studentSelect = $("studentSelect");
+
+        if (!courseSelect || !groupSelect || !studentSelect) return;
+
+        const course = courseSelect.value;
 
         groupSelect.innerHTML =
             '<option value="">Guruhni tanlang</option>';
@@ -560,8 +559,10 @@
 
     function renderRegistrations() {
         const body = $("registrationsBody");
-        const search = $("searchInput").value.trim().toLowerCase();
-        const course = $("filterCourse").value;
+        if (!body) return;
+
+        const search = $("searchInput")?.value.trim().toLowerCase() || "";
+        const course = $("filterCourse")?.value || "";
 
         const rows = data.registrations.filter(record => {
             const text = [
@@ -593,7 +594,9 @@
             `).join("");
         }
 
-        $("resultCount").textContent = rows.length + " ta yozuv";
+        if ($("resultCount")) {
+            $("resultCount").textContent = rows.length + " ta yozuv";
+        }
     }
 
     $("searchInput").addEventListener("input", renderRegistrations);
@@ -1008,11 +1011,11 @@
         if (!isAdmin) return;
 
         downloadCSV("talabalar.csv", [
-            ["course", "group", "name"],
+            ["F.I.Sh.", "Bosqich", "Guruh"],
             ...data.students.map(student => [
+                student.name,
                 student.course,
-                student.group,
-                student.name
+                student.group
             ])
         ]);
     });
@@ -1046,7 +1049,6 @@
             }
 
             const script = document.createElement("script");
-
             script.src =
                 "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
 
@@ -1174,27 +1176,28 @@
             .replace(/\s+/g, " ")
             .replace(/[ʻʼ`‘’]/g, "'")
             .replace(/OФGФLI/gi, "O'G'LI")
-            .replace(/O'G'LI/gi, "O'G'LI")
             .replace(/O G LI/gi, "O'G'LI");
 
         return name;
     }
 
     function cleanImportedGroup(value) {
-        return String(value || "")
+        return String(value ?? "")
             .trim()
             .replace(/\.0$/, "");
     }
 
     function getImportedCourse(courseValue, groupValue) {
-        const courseText = String(courseValue || "").trim();
+        const courseText = String(courseValue ?? "").trim();
 
-        const courseMatch = courseText.match(/^([1-5])(?:\D|$)/);
+        // Bosqich ustunidan 1, 2, 3, 4 yoki 5 ni olish
+        const courseMatch = courseText.match(/^[1-5](?:\D|$)/);
 
         if (courseMatch) {
-            return courseMatch[1];
+            return courseMatch[0].match(/[1-5]/)[0];
         }
 
+        // Bosqich bo‘sh bo‘lsa, guruhdan aniqlash
         const group = cleanImportedGroup(groupValue);
         const groupMatch = group.match(/^([1-5])\d{2}$/);
 
@@ -1205,16 +1208,34 @@
         return "";
     }
 
+    // ==========================================
+    // 22. UCHTA USTUNNI ANIQLASH
+    // F.I.Sh. | BOSQICH | GURUH
+    // ==========================================
+
+    function normalizeHeader(value) {
+        return String(value || "")
+            .toLowerCase()
+            .replace(/\s+/g, "")
+            .replace(/[.:]/g, "")
+            .replace(/ё/g, "е");
+    }
+
     function getStudentColumnIndexes(headerRow) {
-        const headers = headerRow.map(value =>
-            String(value || "").toLowerCase().trim()
-        );
+        const headers = headerRow.map(normalizeHeader);
 
         const nameIndex = headers.findIndex(value =>
             value.includes("f.i.sh") ||
+            value.includes("fish") ||
             value.includes("fio") ||
             value.includes("familiya") ||
+            value.includes("ism") ||
             value.includes("talaba")
+        );
+
+        const courseIndex = headers.findIndex(value =>
+            value.includes("bosqich") ||
+            value.includes("kurs")
         );
 
         const groupIndex = headers.findIndex(value =>
@@ -1222,45 +1243,53 @@
             value.includes("group")
         );
 
-        const courseIndex = headers.findIndex(value =>
-            value.includes("kurs") ||
-            value.includes("bosqich")
-        );
-
         return {
             nameIndex: nameIndex >= 0 ? nameIndex : 0,
-            groupIndex: groupIndex >= 0 ? groupIndex : 1,
-            courseIndex: courseIndex >= 0 ? courseIndex : 2
+            courseIndex: courseIndex >= 0 ? courseIndex : 1,
+            groupIndex: groupIndex >= 0 ? groupIndex : 2
         };
     }
 
     function isStudentHeaderRow(row) {
-        const text = row.join(" ").toLowerCase();
+        const text = row.map(normalizeHeader).join(" ");
 
         return (
-            text.includes("f.i.sh") ||
+            text.includes("fish") ||
             text.includes("fio") ||
             text.includes("familiya") ||
+            text.includes("ism") ||
             text.includes("talaba") ||
+            text.includes("bosqich") ||
+            text.includes("kurs") ||
             text.includes("guruh") ||
             text.includes("group")
         );
     }
+
+    // ==========================================
+    // 23. EXCEL QATORLARINI TALABAGA AYLANTIRISH
+    // ==========================================
 
     function convertStudentRows(rows) {
         if (!rows || !rows.length) {
             throw new Error("Faylda ma’lumot topilmadi.");
         }
 
+        // Birinchi qatorda ustun nomlari borligini aniqlash
         const hasHeader = isStudentHeaderRow(rows[0]);
         const startIndex = hasHeader ? 1 : 0;
 
+        // Ustun tartibi:
+        // 0 = F.I.Sh.
+        // 1 = Bosqich
+        // 2 = Guruh
         const columns = getStudentColumnIndexes(
             hasHeader ? rows[0] : []
         );
 
         const students = [];
         let skipped = 0;
+        const errors = [];
 
         for (let i = startIndex; i < rows.length; i++) {
             const row = rows[i];
@@ -1271,20 +1300,20 @@
             }
 
             const name = cleanImportedName(row[columns.nameIndex]);
+            const courseValue = row[columns.courseIndex];
             const group = cleanImportedGroup(row[columns.groupIndex]);
 
-            const course = getImportedCourse(
-                row[columns.courseIndex],
-                group
-            );
+            const course = getImportedCourse(courseValue, group);
 
             if (!name || !group || !course) {
                 skipped++;
+                errors.push((i + 1) + "-qator: ma’lumot yetarli emas");
                 continue;
             }
 
             if (!/^\d{3}$/.test(group)) {
                 skipped++;
+                errors.push((i + 1) + "-qator: guruh raqami noto‘g‘ri");
                 continue;
             }
 
@@ -1296,11 +1325,15 @@
             });
         }
 
-        return { students, skipped };
+        return {
+            students,
+            skipped,
+            errors
+        };
     }
 
     // ==========================================
-    // 22. TAKRORIY TALABALARNI ANIQLASH
+    // 24. TAKRORIY TALABALARNI ANIQLASH
     // ==========================================
 
     function getStudentImportKey(student) {
@@ -1311,20 +1344,18 @@
                 .trim()
                 .toLowerCase()
                 .replace(/\s+/g, " ")
+                .replace(/[ʻʼ`‘’]/g, "'")
         ].join("|");
     }
 
     // ==========================================
-    // 23. EXCEL/CSV ORQALI TALABALAR YUKLASH
+    // 25. EXCEL/CSV ORQALI TALABALAR YUKLASH
     // ==========================================
 
     const importInput = $("importStudentsFile");
 
     if (importInput) {
-        importInput.setAttribute(
-            "accept",
-            ".xlsx,.xls,.csv,.txt"
-        );
+        importInput.setAttribute("accept", ".xlsx,.xls,.csv,.txt");
 
         importInput.addEventListener("change", async event => {
             const input = event.target;
@@ -1347,14 +1378,20 @@
             );
 
             try {
-                notify("Fayl o‘qilmoqda...");
+                if (!studentsLoaded) {
+                    throw new Error(
+                        "Talabalar bazasi hali yuklanmagan. Bir oz kutib qayta urinib ko‘ring."
+                    );
+                }
+
+                notify("Excel fayli o‘qilmoqda...");
 
                 const rows = await readStudentFile(file);
                 const result = convertStudentRows(rows);
 
                 if (!result.students.length) {
                     throw new Error(
-                        "Fayldan talaba ma’lumotlari topilmadi. Ustunlarni tekshiring."
+                        "Fayldan talaba topilmadi. Ustunlar tartibini tekshiring: F.I.Sh. | Bosqich | Guruh."
                     );
                 }
 
@@ -1366,6 +1403,7 @@
                 let duplicates = 0;
                 let failed = 0;
 
+                // Fayldagi takroriy qatorlarni ham aniqlaydi
                 for (const student of result.students) {
                     const key = getStudentImportKey(student);
 
@@ -1376,8 +1414,10 @@
 
                     try {
                         await db.ref("students/" + student.id).set(student);
+
                         existingKeys.add(key);
                         added++;
+
                     } catch (error) {
                         console.error("Talaba yuklash xatosi:", error);
                         failed++;
@@ -1387,9 +1427,16 @@
                 notify(
                     "Yuklash yakunlandi! Qo‘shildi: " + added +
                     " | Takroriy: " + duplicates +
-                    " | Noto‘g‘ri qatorlar: " + result.skipped +
+                    " | O‘tkazib yuborildi: " + result.skipped +
                     " | Xatolik: " + failed
                 );
+
+                if (result.errors.length) {
+                    console.warn(
+                        "Import qilinmagan qatorlar:",
+                        result.errors
+                    );
+                }
 
             } catch (error) {
                 console.error("Import xatosi:", error);
@@ -1399,10 +1446,14 @@
                 input.value = "";
             }
         });
+    } else {
+        console.error(
+            "HTML ichida importStudentsFile ID li fayl tanlash elementi topilmadi."
+        );
     }
 
     // ==========================================
-    // 24. ESKI LOCALSTORAGE MA'LUMOTLARINI KO‘CHIRISH
+    // 26. ESKI LOCALSTORAGE MA'LUMOTLARINI KO‘CHIRISH
     // ==========================================
 
     async function migrateOldData() {
@@ -1515,7 +1566,7 @@
     }
 
     // ==========================================
-    // 25. REGISTRATSIYA RAQAMLARINI HISOBGA OLISH
+    // 27. REGISTRATSIYA RAQAMLARINI HISOBGA OLISH
     // ==========================================
 
     async function initializeAdminCounter() {
@@ -1541,7 +1592,7 @@
     }
 
     // ==========================================
-    // 26. ADMIN PAROLINI ALMASHTIRISH
+    // 28. ADMIN PAROLINI ALMASHTIRISH
     // ==========================================
 
     $("passwordForm").addEventListener("submit", async event => {
@@ -1607,7 +1658,7 @@
     });
 
     // ==========================================
-    // 27. DASTLABKI HOLAT
+    // 29. DASTLABKI HOLAT
     // ==========================================
 
     renderRegistrations();
