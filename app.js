@@ -70,6 +70,7 @@
 
     function notify(message) {
         const toast = $("toast");
+
         if (!toast) {
             alert(message);
             return;
@@ -122,7 +123,10 @@
             group: String(record.group ?? record.guruh ?? ""),
             topic: String(record.topic ?? record.mavzu ?? ""),
             teacher: String(record.teacher ?? record.rahbar ?? ""),
-            date: String(record.date || record.sana || "")
+            date: String(record.date || record.sana || ""),
+            status: record.status === "approved" ? "approved" : "pending",
+            approvedAt: record.approvedAt || null,
+            approvedBy: String(record.approvedBy || "")
         };
     }
 
@@ -163,6 +167,12 @@
             button.textContent =
                 button.dataset.originalText || button.textContent;
         }
+    }
+
+    function getStatusText(record) {
+        return record.status === "approved"
+            ? "Qabul qilingan"
+            : "Kutilmoqda";
     }
 
     // ==========================================
@@ -484,6 +494,11 @@
             return;
         }
 
+        if (!studentsLoaded) {
+            showMessage("formMessage", "Talabalar bazasi hali yuklanmagan.", true);
+            return;
+        }
+
         const student = data.students.find(item =>
             item.id === $("studentSelect").value
         );
@@ -528,6 +543,9 @@
                 topic,
                 teacher,
                 date: today(),
+                status: "pending",
+                approvedAt: null,
+                approvedBy: "",
                 createdAt: firebase.database.ServerValue.TIMESTAMP
             };
 
@@ -581,17 +599,31 @@
             body.innerHTML =
                 '<tr><td colspan="7" class="empty">Registratsiyalar topilmadi.</td></tr>';
         } else {
-            body.innerHTML = rows.map((record, index) => `
-                <tr>
-                    <td>${index + 1}</td>
-                    <td><b>${escapeHTML(record.number)}</b></td>
-                    <td>${escapeHTML(record.student)}</td>
-                    <td>${escapeHTML(record.course)}-bosqich / ${escapeHTML(record.group)}</td>
-                    <td>${escapeHTML(record.topic)}</td>
-                    <td>${escapeHTML(record.teacher)}</td>
-                    <td>${escapeHTML(record.date)}</td>
-                </tr>
-            `).join("");
+            body.innerHTML = rows.map((record, index) => {
+                const approved = record.status === "approved";
+
+                return `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td><b>${escapeHTML(record.number)}</b></td>
+                        <td>${escapeHTML(record.student)}</td>
+                        <td>${escapeHTML(record.course)}-bosqich / ${escapeHTML(record.group)}</td>
+                        <td>${escapeHTML(record.topic)}</td>
+                        <td>${escapeHTML(record.teacher)}</td>
+                        <td>
+                            ${escapeHTML(record.date)}
+                            <div style="
+                                margin-top:6px;
+                                font-size:12px;
+                                font-weight:700;
+                                color:${approved ? '#16834a' : '#b7791f'};
+                            ">
+                                ${approved ? '✓ Qabul qilingan' : '◷ Kutilmoqda'}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
         }
 
         if ($("resultCount")) {
@@ -886,7 +918,7 @@
     }
 
     // ==========================================
-    // 16. REGISTRATSIYALARNI ADMINDA KO‘RISH
+    // 16. ADMIN REGISTRATSIYALAR RO‘YXATI
     // ==========================================
 
     function renderAdminRecords() {
@@ -899,27 +931,63 @@
             return;
         }
 
-        body.innerHTML = data.registrations.map(record => `
-            <tr>
-                <td>${escapeHTML(record.number)}</td>
-                <td>${escapeHTML(record.student)}</td>
-                <td>${escapeHTML(record.topic)}</td>
-                <td>${escapeHTML(record.teacher)}</td>
-                <td>${escapeHTML(record.date)}</td>
-                <td>
-                    <div class="row-actions">
-                        <button type="button"
-                            data-record-edit="${escapeHTML(record.id)}">
-                            Tahrirlash
-                        </button>
-                        <button type="button" class="danger"
-                            data-record-delete="${escapeHTML(record.id)}">
-                            O‘chirish
-                        </button>
-                    </div>
-                </td>
-            </tr>
-        `).join("");
+        body.innerHTML = data.registrations.map(record => {
+            const approved = record.status === "approved";
+
+            return `
+                <tr>
+                    <td>${escapeHTML(record.number)}</td>
+                    <td>${escapeHTML(record.student)}</td>
+                    <td>${escapeHTML(record.topic)}</td>
+                    <td>${escapeHTML(record.teacher)}</td>
+                    <td>
+                        ${escapeHTML(record.date)}
+                        <div style="
+                            margin-top:5px;
+                            font-size:12px;
+                            font-weight:700;
+                            color:${approved ? '#16834a' : '#b7791f'};
+                        ">
+                            ${approved ? '✓ Qabul qilingan' : '◷ Kutilmoqda'}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="row-actions">
+                            ${!approved ? `
+                                <button type="button"
+                                    data-record-approve="${escapeHTML(record.id)}"
+                                    style="background:#16834a;color:white;">
+                                    Qabul qilish
+                                </button>
+                            ` : `
+                                <span style="color:#16834a;font-weight:700;">
+                                    Tasdiqlangan
+                                </span>
+                            `}
+
+                            <button type="button"
+                                data-record-edit="${escapeHTML(record.id)}">
+                                Tahrirlash
+                            </button>
+
+                            ${!approved ? `
+                                <button type="button"
+                                    class="danger"
+                                    data-record-delete="${escapeHTML(record.id)}">
+                                    O‘chirish
+                                </button>
+                            ` : ""}
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+
+        body.querySelectorAll("[data-record-approve]").forEach(button => {
+            button.addEventListener("click", () => {
+                approveRecord(button.dataset.recordApprove);
+            });
+        });
 
         body.querySelectorAll("[data-record-edit]").forEach(button => {
             button.addEventListener("click", () => {
@@ -933,6 +1001,52 @@
             });
         });
     }
+
+    // ==========================================
+    // 17. REGISTRATSIYANI TASDIQLASH
+    // ==========================================
+
+    async function approveRecord(id) {
+        if (!isAdmin) {
+            notify("Bu amal faqat administrator uchun.");
+            return;
+        }
+
+        const record = data.registrations.find(item => item.id === id);
+
+        if (!record) {
+            notify("Registratsiya topilmadi.");
+            return;
+        }
+
+        if (record.status === "approved") {
+            notify("Bu registratsiya avval tasdiqlangan.");
+            return;
+        }
+
+        if (!confirm(
+            record.student + " registratsiyasini qabul qilishni tasdiqlaysizmi?"
+        )) {
+            return;
+        }
+
+        try {
+            await db.ref("registrations/" + id).update({
+                status: "approved",
+                approvedAt: firebase.database.ServerValue.TIMESTAMP,
+                approvedBy: ADMIN_UID
+            });
+
+            notify("Registratsiya muvaffaqiyatli qabul qilindi.");
+        } catch (error) {
+            console.error(error);
+            notify("Tasdiqlashda xatolik: " + error.message);
+        }
+    }
+
+    // ==========================================
+    // 18. REGISTRATSIYANI TAHRIRLASH
+    // ==========================================
 
     async function editRecord(id) {
         if (!isAdmin) return;
@@ -957,23 +1071,49 @@
                 teacher: teacher.trim()
             });
 
-            notify("Registratsiya yangilandi.");
+            notify(
+                record.status === "approved"
+                    ? "Qabul qilingan registratsiya tahrirlandi."
+                    : "Registratsiya yangilandi."
+            );
         } catch (error) {
             console.error(error);
             notify("Yangilashda xatolik yuz berdi.");
         }
     }
 
+    // ==========================================
+    // 19. REGISTRATSIYANI O‘CHIRISH
+    // ==========================================
+
     async function deleteRecord(id) {
         if (!isAdmin) return;
 
-        if (!confirm("Registratsiyani o‘chirishni tasdiqlaysizmi?")) {
+        const record = data.registrations.find(item => item.id === id);
+
+        if (!record) {
+            notify("Registratsiya topilmadi.");
+            return;
+        }
+
+        // Qabul qilingan registratsiyani o‘chirish taqiqlanadi.
+        if (record.status === "approved") {
+            notify("Qabul qilingan registratsiyani o‘chirib bo‘lmaydi.");
+            return;
+        }
+
+        if (!confirm(
+            record.number + " raqamli registratsiyani o‘chirishni tasdiqlaysizmi?"
+        )) {
             return;
         }
 
         try {
+            // Faqat yozuv o‘chiriladi.
+            // meta/lastNumber hisoblagichi o‘zgarmaydi.
             await db.ref("registrations/" + id).remove();
-            notify("Registratsiya o‘chirildi.");
+
+            notify("Registratsiya o‘chirildi. Boshqa raqamlar o‘zgarmaydi.");
         } catch (error) {
             console.error(error);
             notify("O‘chirishda xatolik yuz berdi.");
@@ -981,7 +1121,7 @@
     }
 
     // ==========================================
-    // 17. CSV EKSPORT
+    // 20. CSV EKSPORT
     // ==========================================
 
     function downloadCSV(filename, rows) {
@@ -1024,7 +1164,7 @@
         if (!isAdmin) return;
 
         downloadCSV("registratsiyalar.csv", [
-            ["raqam", "talaba", "bosqich", "guruh", "mavzu", "rahbar", "sana"],
+            ["Raqam", "Talaba", "Bosqich", "Guruh", "Mavzu", "Rahbar", "Sana", "Holat"],
             ...data.registrations.map(record => [
                 record.number,
                 record.student,
@@ -1032,13 +1172,14 @@
                 record.group,
                 record.topic,
                 record.teacher,
-                record.date
+                record.date,
+                getStatusText(record)
             ])
         ]);
     });
 
     // ==========================================
-    // 18. EXCEL KUTUBXONASI
+    // 21. EXCEL KUTUBXONASI
     // ==========================================
 
     function loadXlsxLibrary() {
@@ -1068,7 +1209,7 @@
     }
 
     // ==========================================
-    // 19. CSV/TXT FAYLNI O‘QISH
+    // 22. CSV/TXT FAYLNI O‘QISH
     // ==========================================
 
     function parseStudentCSV(text) {
@@ -1128,7 +1269,7 @@
     }
 
     // ==========================================
-    // 20. EXCEL/CSV FAYLINI O‘QISH
+    // 23. EXCEL/CSV FAYLINI O‘QISH
     // ==========================================
 
     async function readStudentFile(file) {
@@ -1166,7 +1307,7 @@
     }
 
     // ==========================================
-    // 21. TALABA MA'LUMOTLARINI TOZALASH
+    // 24. TALABA MA'LUMOTLARINI TOZALASH
     // ==========================================
 
     function cleanImportedName(value) {
@@ -1190,14 +1331,12 @@
     function getImportedCourse(courseValue, groupValue) {
         const courseText = String(courseValue ?? "").trim();
 
-        // Bosqich ustunidan 1, 2, 3, 4 yoki 5 ni olish
         const courseMatch = courseText.match(/^[1-5](?:\D|$)/);
 
         if (courseMatch) {
             return courseMatch[0].match(/[1-5]/)[0];
         }
 
-        // Bosqich bo‘sh bo‘lsa, guruhdan aniqlash
         const group = cleanImportedGroup(groupValue);
         const groupMatch = group.match(/^([1-5])\d{2}$/);
 
@@ -1209,7 +1348,7 @@
     }
 
     // ==========================================
-    // 22. UCHTA USTUNNI ANIQLASH
+    // 25. UCHTA USTUNNI ANIQLASH
     // F.I.Sh. | BOSQICH | GURUH
     // ==========================================
 
@@ -1267,7 +1406,7 @@
     }
 
     // ==========================================
-    // 23. EXCEL QATORLARINI TALABAGA AYLANTIRISH
+    // 26. EXCEL QATORLARINI TALABAGA AYLANTIRISH
     // ==========================================
 
     function convertStudentRows(rows) {
@@ -1275,14 +1414,9 @@
             throw new Error("Faylda ma’lumot topilmadi.");
         }
 
-        // Birinchi qatorda ustun nomlari borligini aniqlash
         const hasHeader = isStudentHeaderRow(rows[0]);
         const startIndex = hasHeader ? 1 : 0;
 
-        // Ustun tartibi:
-        // 0 = F.I.Sh.
-        // 1 = Bosqich
-        // 2 = Guruh
         const columns = getStudentColumnIndexes(
             hasHeader ? rows[0] : []
         );
@@ -1333,7 +1467,7 @@
     }
 
     // ==========================================
-    // 24. TAKRORIY TALABALARNI ANIQLASH
+    // 27. TAKRORIY TALABALARNI ANIQLASH
     // ==========================================
 
     function getStudentImportKey(student) {
@@ -1349,7 +1483,7 @@
     }
 
     // ==========================================
-    // 25. EXCEL/CSV ORQALI TALABALAR YUKLASH
+    // 28. EXCEL/CSV ORQALI TALABALAR YUKLASH
     // ==========================================
 
     const importInput = $("importStudentsFile");
@@ -1403,7 +1537,6 @@
                 let duplicates = 0;
                 let failed = 0;
 
-                // Fayldagi takroriy qatorlarni ham aniqlaydi
                 for (const student of result.students) {
                     const key = getStudentImportKey(student);
 
@@ -1453,7 +1586,7 @@
     }
 
     // ==========================================
-    // 26. ESKI LOCALSTORAGE MA'LUMOTLARINI KO‘CHIRISH
+    // 29. ESKI LOCALSTORAGE MA'LUMOTLARINI KO‘CHIRISH
     // ==========================================
 
     async function migrateOldData() {
@@ -1566,7 +1699,7 @@
     }
 
     // ==========================================
-    // 27. REGISTRATSIYA RAQAMLARINI HISOBGA OLISH
+    // 30. REGISTRATSIYA RAQAMLARINI HISOBGA OLISH
     // ==========================================
 
     async function initializeAdminCounter() {
@@ -1592,7 +1725,7 @@
     }
 
     // ==========================================
-    // 28. ADMIN PAROLINI ALMASHTIRISH
+    // 31. ADMIN PAROLINI ALMASHTIRISH
     // ==========================================
 
     $("passwordForm").addEventListener("submit", async event => {
@@ -1658,7 +1791,7 @@
     });
 
     // ==========================================
-    // 29. DASTLABKI HOLAT
+    // 32. DASTLABKI HOLAT
     // ==========================================
 
     renderRegistrations();
