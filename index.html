@@ -9,277 +9,568 @@
     <title>Referat registratsiyasi | SamDVMCHBU</title>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
+
+<!-- =====================================
+     YUQORI PANEL
+===================================== -->
 
 <header class="topbar">
     <div class="brand">
         <div class="logo">S</div>
         <div>
             <b>REFERAT REGISTRATSIYASI</b>
-            <small>Veterinariya profilaktikasi va davolaş fakulteti</small>
+            <small>Veterinariya profilaktikasi va davolash fakulteti</small>
         </div>
     </div>
+
     <div class="top-actions">
         <span id="databaseStatus" class="db-status">Bazaga ulanmoqda...</span>
-        <button class="btn outline" id="adminOpenBtn" type="button">Admin paneli</button>
+        <button class="btn outline" id="adminOpenBtn" type="button">
+            Admin paneli
+        </button>
     </div>
 </header>
 
+
 <main class="container">
 
-    <section class="hero">
+<!-- =====================================
+     BOSH SAHIFA
+===================================== -->
+
+<section class="hero">
+    <div>
+        <span class="eyebrow">ELEKTRON RO‘YXATGA OLISH TIZIMI</span>
+
+        <h1>
+            Referat ishlarini<br>
+            <em>ro‘yxatdan o‘tkazish</em>
+        </h1>
+
+        <p>
+            Referat ishlarini elektron shaklda ro‘yxatdan o‘tkazing,
+            registratsiya raqamini oling va yuborilgan ma’lumotlar
+            holatini elektron reyestr orqali kuzatib boring.
+        </p>
+
+        <div class="tags">
+            <span>1–5-bosqich</span>
+            <span>Avtomatik raqam</span>
+            <span>Yagona elektron reyestr</span>
+        </div>
+    </div>
+
+    <div class="hero-art">
+        <div class="paper">
+            <i></i>
+            <i></i>
+            <i></i>
+            <strong>✓</strong>
+        </div>
+    </div>
+</section>
+
+
+<!-- =====================================
+     STATISTIKA
+===================================== -->
+
+<section class="stats">
+
+    <div class="stat">
+        <span>Jami registratsiyalar</span>
+        <b id="statTotal">0</b>
+    </div>
+
+    <div class="stat">
+        <span>Bugungi registratsiyalar</span>
+        <b id="statToday">0</b>
+    </div>
+
+    <div class="stat">
+        <span>Bazadagi talabalar</span>
+        <b id="statStudents">0</b>
+    </div>
+
+</section>
+
+
+<!-- =====================================
+     REGISTRATSIYA FORMASI
+===================================== -->
+
+<div class="layout">
+
+    <section class="panel">
+
+        <div class="heading">
+            <div>
+                <small>YANGI MUROJAAT</small>
+                <h2>Referatni ro‘yxatdan o‘tkazish</h2>
+            </div>
+
+            <span class="pill">01 / REGISTRATSIYA</span>
+        </div>
+
+
+        <form id="registrationForm">
+
+            <div class="fields">
+
+                <label>
+                    Bosqich *
+                    <select id="courseSelect" required>
+                        <option value="">Bosqichni tanlang</option>
+                        <option value="1">1-bosqich</option>
+                        <option value="2">2-bosqich</option>
+                        <option value="3">3-bosqich</option>
+                        <option value="4">4-bosqich</option>
+                        <option value="5">5-bosqich</option>
+                    </select>
+                </label>
+
+
+                <label>
+                    Guruh *
+                    <select id="groupSelect" required disabled>
+                        <option value="">Avval bosqichni tanlang</option>
+                    </select>
+                </label>
+
+
+                <label class="wide">
+                    Talabaning F.I.Sh. *
+
+                    <select id="studentSelect" required disabled>
+                        <option value="">Avval guruhni tanlang</option>
+                    </select>
+
+                    <small>
+                        Talaba ma’lumotlari administrator tomonidan
+                        kiritilgan bazadan olinadi.
+                    </small>
+                </label>
+
+
+                <label class="wide">
+                    Referat mavzusi *
+
+                    <input
+                        id="topicInput"
+                        maxlength="250"
+                        placeholder="Fan yoki referat mavzusini to‘liq kiriting"
+                        required
+                    >
+                </label>
+
+
+                <label class="wide">
+                    Fan o‘qituvchisi F.I.Sh. *
+
+                    <input
+                        id="teacherInput"
+                        maxlength="150"
+                        placeholder="Familiya Ism Sharif"
+                        required
+                    >
+                </label>
+
+            </div>
+
+
+            <div class="form-foot">
+                <small>* Majburiy maydonlar</small>
+
+                <button
+                    class="btn primary"
+                    id="submitRegistration"
+                    type="submit"
+                >
+                    Ro‘yxatdan o‘tkazish →
+                </button>
+            </div>
+
+            <div
+                id="formMessage"
+                class="message"
+                aria-live="polite"
+            ></div>
+
+        </form>
+
+    </section>
+
+
+    <!-- =====================================
+         YORDAM VA ESLATMA
+    ===================================== -->
+
+    <aside>
+
+        <div class="notice">
+            <div class="notice-icon">i</div>
+
+            <h3>Diqqat!</h3>
+
+            <p>
+                Ma’lumotlarni yuborishdan oldin talabaning F.I.Sh.,
+                referat mavzusi va fan o‘qituvchisi ma’lumotlarini
+                diqqat bilan tekshiring.
+            </p>
+
+            <hr>
+
+            <small>
+                Registratsiya raqami avtomatik beriladi.
+                Yuborilgan registratsiya administrator tomonidan
+                tekshiriladi va tasdiqlanadi.
+            </small>
+        </div>
+
+
+        <div class="help">
+            <b>Yordam kerakmi?</b>
+
+            <p>
+                Talaba ro‘yxatda ko‘rinmasa, fakultet mas’uliga
+                murojaat qiling.
+            </p>
+        </div>
+
+    </aside>
+
+</div>
+
+
+<!-- =====================================
+     UMUMIY ELEKTRON REYESTR
+===================================== -->
+
+<section class="panel registry">
+
+    <div class="heading registry-head">
+
         <div>
-            <span class="eyebrow">ELEKTRON RÖYXATGA OLIŞ TIZIMI</span>
-            <h1>Referat işlarini<br><em>röyxatdan ötkaziş</em></h1>
-            <p>Referatlarni elektron şaklda röyxatdan ötkazing va registratsiya ma’lumotlarini kuzatib boring.</p>
-            <div class="tags">
-                <span>1–5-bosqich</span>
-                <span>Avtomatik raqam</span>
-                <span>Yagona elektron reyestr</span>
-            </div>
+            <small>ELEKTRON REYESTR</small>
+            <h2>Ro‘yxatga olingan referatlar</h2>
         </div>
-        <div class="hero-art">
-            <div class="paper">
-                <i></i><i></i><i></i>
-                <strong>✓</strong>
-            </div>
+
+
+        <div class="tools">
+
+            <input
+                id="searchInput"
+                placeholder="Qidirish..."
+            >
+
+            <select id="filterCourse">
+                <option value="">Barcha bosqichlar</option>
+                <option value="1">1-bosqich</option>
+                <option value="2">2-bosqich</option>
+                <option value="3">3-bosqich</option>
+                <option value="4">4-bosqich</option>
+                <option value="5">5-bosqich</option>
+            </select>
+
         </div>
-    </section>
-
-    <section class="stats">
-        <div class="stat">
-            <span>Jami registratsiyalar</span>
-            <b id="statTotal">0</b>
-        </div>
-        <div class="stat">
-            <span>Bugungi registratsiyalar</span>
-            <b id="statToday">0</b>
-        </div>
-        <div class="stat">
-            <span>Bazadagi talabalar</span>
-            <b id="statStudents">0</b>
-        </div>
-    </section>
-
-    <div class="layout">
-
-        <section class="panel">
-            <div class="heading">
-                <div>
-                    <small>YANGI MUROJAAT</small>
-                    <h2>Referatni röyxatdan ötkaziş</h2>
-                </div>
-                <span class="pill">01 / REGISTRATSIYA</span>
-            </div>
-
-            <form id="registrationForm">
-                <div class="fields">
-
-                    <label>
-                        Bosqich *
-                        <select id="courseSelect" required>
-                            <option value="">Bosqiçni tanlang</option>
-                            <option value="1">1-bosqiç</option>
-                            <option value="2">2-bosqiç</option>
-                            <option value="3">3-bosqiç</option>
-                            <option value="4">4-bosqiç</option>
-                            <option value="5">5-bosqiç</option>
-                        </select>
-                    </label>
-
-                    <label>
-                        Guruh *
-                        <select id="groupSelect" required disabled>
-                            <option value="">Avval bosqiçni tanlang</option>
-                        </select>
-                    </label>
-
-                    <label class="wide">
-                        Talabaning F.I.Ş. *
-                        <select id="studentSelect" required disabled>
-                            <option value="">Avval guruhni tanlang</option>
-                        </select>
-                        <small>Talaba ma’lumotlari administrator kiritgan bazadan olinadi.</small>
-                    </label>
-
-                    <label class="wide">
-                        Referatlar *
-                        <input id="topicInput" maxlength="250"
-                               placeholder="Fan nomini to‘liq kiriting" required>
-                    </label>
-
-                    <label class="wide">
-                        Fan öqituvçisi / o‘qituvchi F.I.Sh. *
-                        <input id="teacherInput" maxlength="150"
-                               placeholder="Familiya Ism Sharif" required>
-                    </label>
-
-                </div>
-
-                <div class="form-foot">
-                    <small>* Majburiy maydonlar</small>
-                    <button class="btn primary" id="submitRegistration" type="submit">
-                        Röyxatdan ötkaziş →
-                    </button>
-                </div>
-
-                <div id="formMessage" class="message" aria-live="polite"></div>
-            </form>
-        </section>
-
-        <aside>
-            <div class="notice">
-                <div class="notice-icon">i</div>
-                <h3>Diqqat!</h3>
-                <p>Ma’lumotlarni yuborişdan oldin F.I.Ş., fan nomi va fan öqituvçisi ma’lumotlarini tekşiring.</p>
-                <hr>
-                <small>Registratsiya raqami avtomatik beriladi.</small>
-            </div>
-
-            <div class="help">
-                <b>Yordam kerakmi?</b>
-                <p>Talaba röyxatda körinmasa, fakultet mas’uliga murojaat qiling.</p>
-            </div>
-        </aside>
 
     </div>
 
-    <section class="panel registry">
 
-        <div class="heading registry-head">
-            <div>
-                <small>ELEKTRON REYESTR</small>
-                <h2>Röyxatga olingan referatlar</h2>
-            </div>
+    <div class="table-wrap">
 
-            <div class="tools">
-                <input id="searchInput" placeholder="Qidirish...">
-                <select id="filterCourse">
-                    <option value="">Barcha bosqichlar</option>
-                    <option value="1">1-bosqiçh</option>
-                    <option value="2">2-bosqiç</option>
-                    <option value="3">3-bosqiç</option>
-                    <option value="4">4-bosqiç</option>
-                    <option value="5">5-bosqiç</option>
-                </select>
-            </div>
-        </div>
+        <table>
 
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>№</th>
-                        <th>Registratsiya raqami</th>
-                        <th>Talaba F.I.Ş.</th>
-                        <th>Bosqiç / guruh</th>
-                        <th>Fan nomi</th>
-                        <th>Fan öqituvçi</th>
-                        <th>Sana</th>
-                    </tr>
-                </thead>
-                <tbody id="registrationsBody">
-                    <tr>
-                        <td colspan="7" class="empty">Ma’lumotlar yuklanmoqda...</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+            <thead>
+                <tr>
+                    <th>№</th>
+                    <th>Registratsiya raqami</th>
+                    <th>Talaba F.I.Sh.</th>
+                    <th>Bosqich / guruh</th>
+                    <th>Fan nomi</th>
+                    <th>Fan o‘qituvchisi</th>
+                    <th>Sana</th>
+                    <th>Holati</th>
+                </tr>
+            </thead>
 
-        <div class="table-bottom">
-            <span id="resultCount">0 ta yozuv</span>
-            <span>Elektron reyestr</span>
-        </div>
 
-    </section>
+            <tbody id="registrationsBody">
 
-    <footer>
-        © 2027 SamDVMCHBU
-        <span>Referat registratsiyasi elektron tizimi</span>
-    </footer>
+                <tr>
+                    <td colspan="8" class="empty">
+                        Ma’lumotlar yuklanmoqda...
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <div class="table-bottom">
+        <span id="resultCount">0 ta yozuv</span>
+        <span>Elektron reyestr</span>
+    </div>
+
+</section>
+
+
+<!-- =====================================
+     SAYT FOOTER
+===================================== -->
+
+<footer>
+    © 2027 SamDVMCHBU
+
+    <span>
+        Referat registratsiyasi elektron tizimi
+    </span>
+</footer>
 
 </main>
 
+
+<!-- =====================================
+     ADMINISTRATOR MODALI
+===================================== -->
+
 <div class="modal hidden" id="adminModal">
+
     <div class="modal-card">
 
+
+        <!-- ADMIN PANELI SARLAVHASI -->
+
         <div class="modal-head">
+
             <div>
-                <small>BOŞQARUV TIZIMI</small>
+                <small>BOSHQARUV TIZIMI</small>
                 <h2>Administrator paneli</h2>
             </div>
-            <button class="x" id="adminCloseBtn" type="button">×</button>
+
+            <button
+                class="x"
+                id="adminCloseBtn"
+                type="button"
+            >
+                ×
+            </button>
+
         </div>
 
+
+        <!-- =================================
+             ADMIN LOGIN
+        ================================== -->
+
         <section id="loginView">
-            <p>Administrator hisobiga kiriş uchun login va parolni kiriting.</p>
+
+            <p>
+                Administrator hisobiga kirish uchun login
+                va parolni kiriting.
+            </p>
+
 
             <form id="loginForm">
+
                 <label>
                     Login
-                    <input id="adminLogin" value="admin" autocomplete="username" required>
+
+                    <input
+                        id="adminLogin"
+                        value="admin"
+                        autocomplete="username"
+                        required
+                    >
                 </label>
+
 
                 <label>
                     Parol
-                    <input id="adminPassword" type="password" autocomplete="current-password" required>
+
+                    <input
+                        id="adminPassword"
+                        type="password"
+                        autocomplete="current-password"
+                        required
+                    >
                 </label>
 
-                <button class="btn primary full" type="submit">Kirish</button>
-                <div id="loginMessage" class="message"></div>
-                <small>Login maydoniga admin yoki administrator emailingizni kiriting.</small>
+
+                <button
+                    class="btn primary full"
+                    type="submit"
+                >
+                    Kirish
+                </button>
+
+
+                <div
+                    id="loginMessage"
+                    class="message"
+                ></div>
+
+
+                <small>
+                    Login maydoniga admin yoki administrator
+                    emailingizni kiriting.
+                </small>
+
             </form>
+
         </section>
+
+
+        <!-- =================================
+             ADMIN ASOSIY PANELI
+        ================================== -->
 
         <section id="adminView" class="hidden">
 
+
+            <!-- ADMIN BO‘LIMLARI -->
+
             <div class="tabs">
-                <button class="tab active" data-tab="studentsTab" type="button">Talabalar bazasi</button>
-                <button class="tab" data-tab="recordsTab" type="button">Registratsiyalar</button>
-                <button class="tab" data-tab="settingsTab" type="button">Sozlamalar</button>
-                <button class="btn light" id="logoutBtn" type="button">Chiqish</button>
+
+                <button
+                    class="tab active"
+                    data-tab="studentsTab"
+                    type="button"
+                >
+                    Talabalar bazasi
+                </button>
+
+
+                <button
+                    class="tab"
+                    data-tab="recordsTab"
+                    type="button"
+                >
+                    Registratsiyalar
+                </button>
+
+
+                <button
+                    class="tab"
+                    data-tab="settingsTab"
+                    type="button"
+                >
+                    Sozlamalar
+                </button>
+
+
+                <button
+                    class="btn light"
+                    id="logoutBtn"
+                    type="button"
+                >
+                    Chiqish
+                </button>
+
             </div>
+
+
+
+            <!-- =================================
+                 1. TALABALAR BAZASI
+            ================================== -->
 
             <div id="studentsTab" class="tab-content">
 
+
                 <div class="admin-title">
+
                     <div>
                         <h3>Talabalar bazasi</h3>
-                        <p>Talabalarni qo‘shing yoki CSV fayldan yuklang.</p>
+
+                        <p>
+                            Talabalarni qo‘shing, tahrirlang
+                            yoki fayldan yuklang.
+                        </p>
                     </div>
+
 
                     <div class="admin-tools">
-                        <button class="btn light small" id="exportStudentsBtn" type="button">CSV eksport</button>
+
+                        <button
+                            class="btn light small"
+                            id="exportStudentsBtn"
+                            type="button"
+                        >
+                            CSV eksport
+                        </button>
+
+
                         <label class="btn light small file-btn">
-                            CSV yuklash
+
+                            Fayl yuklash
+
                             <input
-    type="file"
-    id="importStudentsFile"
-    accept=".xlsx,.xls,.csv,.txt"
->
+                                type="file"
+                                id="importStudentsFile"
+                                accept=".xlsx,.xls,.csv,.txt"
+                            >
+
                         </label>
+
                     </div>
+
                 </div>
+
+
 
                 <p class="hint">
-                    CSV ustunlari: course,group,name.
-                    Masalan: 1,VM-101,Aliyev Ali Alisher o‘g‘li.
-                    Excel faylini CSV UTF-8 formatida saqlang.
+                    Fayl ustunlari: F.I.Sh., Bosqich, Guruh.
+                    Masalan: Aliyev Ali Alisher o‘g‘li, 1, 101.
+                    Excel, CSV yoki TXT fayllaridan foydalanishingiz mumkin.
                 </p>
 
+
+
+                <!-- ESKI MA'LUMOTLARNI KO‘CHIRISH -->
+
                 <div class="migration-box">
+
                     <div>
                         <b>Eski brauzer ma’lumotlarini ko‘chirish</b>
-                        <p>Ushbu kompyuterdagi avvalgi localStorage ma’lumotlarini Firebase bazasiga qo‘shadi.</p>
+
+                        <p>
+                            Ushbu kompyuterdagi avvalgi localStorage
+                            ma’lumotlarini Firebase bazasiga qo‘shadi.
+                        </p>
                     </div>
-                    <button class="btn light small" id="migrateLocalBtn" type="button">Eski ma’lumotlarni ko‘chirish</button>
+
+
+                    <button
+                        class="btn light small"
+                        id="migrateLocalBtn"
+                        type="button"
+                    >
+                        Eski ma’lumotlarni ko‘chirish
+                    </button>
+
                 </div>
 
+
+
+                <!-- TALABA QO‘SHISH VA TAHRIRLASH -->
+
                 <form id="studentForm" class="student-form">
-                    <input type="hidden" id="studentEditId">
+
+                    <input
+                        type="hidden"
+                        id="studentEditId"
+                    >
+
 
                     <label>
                         Bosqich
+
                         <select id="adminCourse">
                             <option value="1">1-bosqich</option>
                             <option value="2">2-bosqich</option>
@@ -289,88 +580,290 @@
                         </select>
                     </label>
 
+
                     <label>
                         Guruh
-                        <input id="adminGroup" placeholder="VM-101" required>
+
+                        <input
+                            id="adminGroup"
+                            placeholder="VM-101"
+                            required
+                        >
                     </label>
+
 
                     <label>
                         Talaba F.I.Sh.
-                        <input id="adminStudentName" placeholder="Familiya Ism Sharif" required>
+
+                        <input
+                            id="adminStudentName"
+                            placeholder="Familiya Ism Sharif"
+                            required
+                        >
                     </label>
+
 
                     <div class="actions">
-                        <button class="btn primary small" id="saveStudentBtn" type="submit">Talabani qo‘shish</button>
-                        <button class="btn light small hidden" id="cancelStudentEdit" type="button">Bekor qilish</button>
+
+                        <button
+                            class="btn primary small"
+                            id="saveStudentBtn"
+                            type="submit"
+                        >
+                            Talabani qo‘shish
+                        </button>
+
+
+                        <button
+                            class="btn light small hidden"
+                            id="cancelStudentEdit"
+                            type="button"
+                        >
+                            Bekor qilish
+                        </button>
+
                     </div>
+
                 </form>
 
+
+
+                <!-- TALABALAR JADVALI -->
+
                 <div class="table-wrap">
+
                     <table>
+
                         <thead>
-                            <tr><th>Bosqich</th><th>Guruh</th><th>Talaba F.I.Sh.</th><th>Amallar</th></tr>
+                            <tr>
+                                <th>Bosqich</th>
+                                <th>Guruh</th>
+                                <th>Talaba F.I.Sh.</th>
+                                <th>Amallar</th>
+                            </tr>
                         </thead>
+
+
                         <tbody id="adminStudentsBody"></tbody>
+
                     </table>
+
                 </div>
 
-                <div class="table-bottom" id="adminStudentCount">0 ta talaba</div>
+
+                <div
+                    class="table-bottom"
+                    id="adminStudentCount"
+                >
+                    0 ta talaba
+                </div>
+
             </div>
+
+
+
+            <!-- =================================
+                 2. REGISTRATSIYALARNI BOSHQARISH
+            ================================== -->
 
             <div id="recordsTab" class="tab-content hidden">
+
+
                 <div class="admin-title">
+
                     <div>
                         <h3>Registratsiyalarni boshqarish</h3>
-                        <p>Yozuvlarni tahrirlash yoki reyestrdan o‘chirish.</p>
+
+                        <p>
+                            Registratsiyalarni ko‘rib chiqing,
+                            tasdiqlang va zarur bo‘lsa tahrirlang.
+                        </p>
                     </div>
-                    <button class="btn light small" id="exportRecordsBtn" type="button">CSV eksport</button>
+
+
+                    <button
+                        class="btn light small"
+                        id="exportRecordsBtn"
+                        type="button"
+                    >
+                        CSV eksport
+                    </button>
+
                 </div>
+
+
+
+                <!-- ADMIN UCHUN ESLATMA -->
+
+                <div class="notice">
+                    <div class="notice-icon">i</div>
+
+                    <h3>Registratsiyalar holati</h3>
+
+                    <p>
+                        Yangi yuborilgan registratsiyalar
+                        administrator tasdig‘ini kutadi.
+                        Tasdiqlangan registratsiyalar qabul qilingan
+                        hisoblanadi.
+                    </p>
+
+                    <hr>
+
+                    <small>
+                        Qabul qilingan registratsiyani o‘chirish
+                        mumkin emas. Zarur o‘zgartirishlarni
+                        administrator tahrirlash orqali amalga oshiradi.
+                    </small>
+                </div>
+
+
+
+                <!-- ADMIN REGISTRATSIYALAR JADVALI -->
 
                 <div class="table-wrap">
+
                     <table>
+
                         <thead>
-                            <tr><th>Raqam</th><th>Talaba</th><th>Mavzu</th><th>Rahbar</th><th>Sana</th><th>Amallar</th></tr>
+                            <tr>
+                                <th>Raqam</th>
+                                <th>Talaba</th>
+                                <th>Mavzu</th>
+                                <th>Rahbar</th>
+                                <th>Sana</th>
+                                <th>Holati</th>
+                                <th>Amallar</th>
+                            </tr>
                         </thead>
-                        <tbody id="adminRecordsBody"></tbody>
+
+
+                        <tbody id="adminRecordsBody">
+
+                            <tr>
+                                <td colspan="7" class="empty">
+                                    Registratsiyalar yuklanmoqda...
+                                </td>
+                            </tr>
+
+                        </tbody>
+
                     </table>
+
                 </div>
+
             </div>
 
-            <div id="settingsTab" class="tab-content hidden">
-                <h3>Administrator sozlamalari</h3>
-                <p>Admin hisobining parolini yangilash.</p>
 
-                <form id="passwordForm" class="password-form">
-                    <label>Joriy parol
-                        <input id="currentAdminPassword" type="password" autocomplete="current-password" required>
+
+            <!-- =================================
+                 3. ADMIN SOZLAMALARI
+            ================================== -->
+
+            <div id="settingsTab" class="tab-content hidden">
+
+                <h3>Administrator sozlamalari</h3>
+
+                <p>
+                    Admin hisobining parolini yangilash.
+                </p>
+
+
+                <form
+                    id="passwordForm"
+                    class="password-form"
+                >
+
+                    <label>
+                        Joriy parol
+
+                        <input
+                            id="currentAdminPassword"
+                            type="password"
+                            autocomplete="current-password"
+                            required
+                        >
                     </label>
-                    <label>Yangi parol
-                        <input id="newAdminPassword" type="password" minlength="6" autocomplete="new-password" required>
+
+
+                    <label>
+                        Yangi parol
+
+                        <input
+                            id="newAdminPassword"
+                            type="password"
+                            minlength="6"
+                            autocomplete="new-password"
+                            required
+                        >
                     </label>
-                    <label>Yangi parolni takrorlang
-                        <input id="repeatAdminPassword" type="password" minlength="6" autocomplete="new-password" required>
+
+
+                    <label>
+                        Yangi parolni takrorlang
+
+                        <input
+                            id="repeatAdminPassword"
+                            type="password"
+                            minlength="6"
+                            autocomplete="new-password"
+                            required
+                        >
                     </label>
-                    <button class="btn primary small" type="submit">Parolni almashtirish</button>
-                    <div id="passwordMessage" class="message"></div>
+
+
+                    <button
+                        class="btn primary small"
+                        type="submit"
+                    >
+                        Parolni almashtirish
+                    </button>
+
+
+                    <div
+                        id="passwordMessage"
+                        class="message"
+                    ></div>
+
                 </form>
 
+
                 <p class="warning">
-                    Ma’lumotlar Firebase Realtime Database’da saqlanadi va internet orqali sinxronlanadi.
+                    Ma’lumotlar Firebase Realtime Database’da
+                    saqlanadi va internet orqali sinxronlanadi.
                 </p>
+
             </div>
 
         </section>
+
     </div>
+
 </div>
+
+
+<!-- =====================================
+     XABARNOMALAR
+===================================== -->
 
 <div id="toast" class="toast"></div>
 
-<!-- Firebase kutubxonalari -->
+
+<!-- =====================================
+     FIREBASE KUTUBXONALARI
+===================================== -->
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
-<!-- Saytning asosiy JavaScript fayli -->
+
+<!-- =====================================
+     ASOSIY JAVASCRIPT
+===================================== -->
+
 <script src="app.js"></script>
+
 </body>
 </html>
