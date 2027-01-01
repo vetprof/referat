@@ -344,7 +344,13 @@
         }
     });
 
+    if (!auth.currentUser) {
     auth.signInAnonymously().catch(error => {
+        console.error("Anonymous authentication:", error);
+        setDatabaseStatus("Ulanishda xatolik", "offline");
+        notify("Firebase anonim kirish sozlamasini tekshiring.");
+    });
+}
         console.error("Anonymous authentication:", error);
         setDatabaseStatus("Ulanishda xatolik", "offline");
         notify("Firebase anonim kirish sozlamasini tekshiring.");
@@ -948,232 +954,239 @@
     }
 
     // ==========================================
-    // 16. ADMIN REGISTRATSIYALAR JADVALI
-    // ==========================================
+    
+// ==========================================
+// 16. ADMIN REGISTRATSIYALAR JADVALI
+// ==========================================
 
-    function renderAdminRecords() {
-        const body = $("adminRecordsBody");
-        if (!body) return;
+function renderAdminRecords() {
+    const body = $("adminRecordsBody");
+    if (!body) return;
 
-        if (!data.registrations.length) {
-            body.innerHTML =
-                '<tr><td colspan="6" class="empty">Registratsiyalar mavjud emas.</td></tr>';
-            return;
-        }
-
-        body.innerHTML = data.registrations.map(record => {
-            const approved = record.status === "approved";
-
-            return `
-                <tr>
-                    <td>${escapeHTML(record.number)}</td>
-                    <td>${escapeHTML(record.student)}</td>
-                    <td>${escapeHTML(record.topic)}</td>
-                    <td>${escapeHTML(record.teacher)}</td>
-                    <td>
-                        ${escapeHTML(record.date)}
-                        <div style="
-                            margin-top:5px;
-                            font-size:12px;
-                            font-weight:700;
-                            color:${approved ? '#16834a' : '#b7791f'};
-                        ">
-                            ${approved ? '✓ Qabul qilingan' : '◷ Kutilmoqda'}
-                        </div>
-                    </td>
-                    <td>
-                        <div class="row-actions">
-                            ${!approved ? `
-                                <button type="button"
-                                    data-record-approve="${escapeHTML(record.id)}"
-                                    style="background:#16834a;color:white;">
-                                    Qabul qilish
-                                </button>
-                            ` : `
-                                <span style="color:#16834a;font-weight:700;">
-                                    ✓ Tasdiqlangan
-                                </span>
-                            `}
-
-                            <button type="button"
-                                data-record-edit="${escapeHTML(record.id)}">
-                                Tahrirlash
-                            </button>
-
-                            ${!approved ? `
-                                <button type="button"
-                                    class="danger"
-                                    data-record-delete="${escapeHTML(record.id)}">
-                                    O‘chirish
-                                </button>
-                            ` : ""}
-                        </div>
-                    </td>
-                </tr>
-            `;
-        }).join("");
-
-        // Tasdiqlash tugmalari
-        body.querySelectorAll("[data-record-approve]").forEach(button => {
-            button.addEventListener("click", async () => {
-                setButtonLoading(button, true, "Tasdiqlanmoqda...");
-
-                try {
-                    await approveRecord(button.dataset.recordApprove);
-                } finally {
-                    setButtonLoading(button, false);
-                }
-            });
-        });
-
-        // Tahrirlash tugmalari
-        body.querySelectorAll("[data-record-edit]").forEach(button => {
-            button.addEventListener("click", () => {
-                editRecord(button.dataset.recordEdit);
-            });
-        });
-
-        // O'chirish tugmalari
-        body.querySelectorAll("[data-record-delete]").forEach(button => {
-            button.addEventListener("click", async () => {
-                setButtonLoading(button, true, "O‘chirilmoqda...");
-
-                try {
-                    await deleteRecord(button.dataset.recordDelete);
-                } finally {
-                    setButtonLoading(button, false);
-                }
-            });
-        });
+    if (!data.registrations.length) {
+        body.innerHTML = `
+            <tr>
+                <td colspan="7" class="empty">
+                    Registratsiyalar mavjud emas.
+                </td>
+            </tr>
+        `;
+        return;
     }
 
-    // ==========================================
-    // 17. REGISTRATSIYANI TASDIQLASH
-    // ==========================================
+    body.innerHTML = data.registrations.map(record => {
+        const approved = record.status === "approved";
 
-    async function approveRecord(id) {
-        if (!isAdmin || auth.currentUser?.uid !== ADMIN_UID) {
-            notify("Bu amal faqat administrator uchun.");
-            return;
-        }
+        return `
+            <tr>
+                <td>${escapeHTML(record.number)}</td>
+                <td>${escapeHTML(record.student)}</td>
+                <td>${escapeHTML(record.topic)}</td>
+                <td>${escapeHTML(record.teacher)}</td>
+                <td>${escapeHTML(record.date)}</td>
+                <td>
+                    ${approved
+                        ? `<span style="color:#16834a;font-weight:700">
+                            ✓ Tasdiqlangan
+                           </span>`
+                        : `<span style="color:#b7791f;font-weight:700">
+                            ◷ Tasdiqlash kutilmoqda
+                           </span>`
+                    }
+                </td>
+                <td>
+                    <div class="row-actions">
+                        ${approved
+                            ? `<button type="button" disabled
+                                style="background:#e7f8ee;color:#16834a;cursor:default">
+                                ✓ Qabul qilindi
+                               </button>`
+                            : `<button type="button"
+                                data-record-approve="${escapeHTML(record.id)}"
+                                style="background:#16834a;color:white">
+                                Qabul qilish
+                               </button>`
+                        }
 
-        const record = data.registrations.find(item => item.id === id);
+                        <button type="button"
+                            data-record-edit="${escapeHTML(record.id)}">
+                            Tahrirlash
+                        </button>
 
-        if (!record) {
-            notify("Registratsiya topilmadi.");
-            return;
-        }
+                        ${!approved
+                            ? `<button type="button"
+                                class="danger"
+                                data-record-delete="${escapeHTML(record.id)}">
+                                O‘chirish
+                               </button>`
+                            : ""
+                        }
+                    </div>
+                </td>
+            </tr>
+        `;
+    }).join("");
+}
 
-        if (record.status === "approved") {
-            notify("Bu registratsiya avval tasdiqlangan.");
-            return;
-        }
 
-        if (!confirm(
-            record.student + " registratsiyasini qabul qilishni tasdiqlaysizmi?"
-        )) {
-            return;
-        }
+// ==========================================
+// 17. ADMIN REGISTRATSIYA TUGMALARI
+// ==========================================
+
+$("adminRecordsBody")?.addEventListener("click", async event => {
+    const approveButton = event.target.closest("[data-record-approve]");
+    const editButton = event.target.closest("[data-record-edit]");
+    const deleteButton = event.target.closest("[data-record-delete]");
+
+    if (approveButton) {
+        setButtonLoading(approveButton, true, "Tasdiqlanmoqda...");
 
         try {
-            await db.ref("registrations/" + id).update({
-                status: "approved",
-                approvedAt: firebase.database.ServerValue.TIMESTAMP,
-                approvedBy: ADMIN_UID
-            });
-
-            notify("Registratsiya muvaffaqiyatli qabul qilindi.");
-        } catch (error) {
-            console.error("Approve error:", error);
-            notify("Tasdiqlashda xatolik: " + error.message);
+            await approveRecord(approveButton.dataset.recordApprove);
+        } finally {
+            setButtonLoading(approveButton, false);
         }
+
+        return;
     }
 
-    // ==========================================
-    // 18. REGISTRATSIYANI TAHRIRLASH
-    // ==========================================
+    if (editButton) {
+        await editRecord(editButton.dataset.recordEdit);
+        return;
+    }
 
-    async function editRecord(id) {
-        if (!isAdmin || auth.currentUser?.uid !== ADMIN_UID) {
-            notify("Bu amal faqat administrator uchun.");
-            return;
-        }
-
-        const record = data.registrations.find(item => item.id === id);
-        if (!record) {
-            notify("Registratsiya topilmadi.");
-            return;
-        }
-
-        const topic = prompt("Referat mavzusi:", record.topic);
-        if (topic === null) return;
-
-        const teacher = prompt("Ilmiy rahbar:", record.teacher);
-        if (teacher === null) return;
-
-        if (!topic.trim() || !teacher.trim()) {
-            notify("Maydonlar bo‘sh bo‘lmasligi kerak.");
-            return;
-        }
+    if (deleteButton) {
+        setButtonLoading(deleteButton, true, "O‘chirilmoqda...");
 
         try {
-            await db.ref("registrations/" + id).update({
-                topic: topic.trim(),
-                teacher: teacher.trim(),
-                editedAt: firebase.database.ServerValue.TIMESTAMP,
-                editedBy: ADMIN_UID
-            });
-
-            notify(
-                record.status === "approved"
-                    ? "Qabul qilingan registratsiya tahrirlandi."
-                    : "Registratsiya yangilandi."
-            );
-        } catch (error) {
-            console.error("Edit registration error:", error);
-            notify("Tahrirlashda xatolik: " + error.message);
+            await deleteRecord(deleteButton.dataset.recordDelete);
+        } finally {
+            setButtonLoading(deleteButton, false);
         }
     }
+});
 
-    // ==========================================
-    // 19. REGISTRATSIYANI O'CHIRISH
-    // ==========================================
 
-    async function deleteRecord(id) {
-        if (!isAdmin || auth.currentUser?.uid !== ADMIN_UID) {
-            notify("Bu amal faqat administrator uchun.");
-            return;
-        }
+// ==========================================
+// 18. REGISTRATSIYANI QABUL QILISH
+// ==========================================
 
-        const record = data.registrations.find(item => item.id === id);
-
-        if (!record) {
-            notify("Registratsiya topilmadi.");
-            return;
-        }
-
-        if (record.status === "approved") {
-            notify("Qabul qilingan registratsiyani o‘chirib bo‘lmaydi.");
-            return;
-        }
-
-        if (!confirm(
-            record.number + " raqamli registratsiyani o‘chirishni tasdiqlaysizmi?"
-        )) {
-            return;
-        }
-
-        try {
-            // Faqat shu yozuv o'chiriladi.
-            // Hisoblagich hech qachon kamaytirilmaydi.
-            await db.ref("registrations/" + id).remove();
-
-            notify("Registratsiya o‘chirildi. Boshqa raqamlar o‘zgarmaydi.");
-        } catch (error) {
-            console.error("Delete registration error:", error);
-            notify("O‘chirishda xatolik: " + error.message);
-        }
+async function approveRecord(id) {
+    if (!isAdmin || auth.currentUser?.uid !== ADMIN_UID) {
+        notify("Administrator hisobiga qayta kiring.");
+        return;
     }
+
+    const record = data.registrations.find(item => item.id === id);
+
+    if (!record) {
+        notify("Registratsiya topilmadi.");
+        return;
+    }
+
+    if (record.status === "approved") {
+        notify("Bu registratsiya avval tasdiqlangan.");
+        return;
+    }
+
+    if (!confirm(
+        record.student + " registratsiyasini qabul qilishni tasdiqlaysizmi?"
+    )) return;
+
+    try {
+        await db.ref("registrations/" + id).update({
+            status: "approved",
+            approvedAt: firebase.database.ServerValue.TIMESTAMP,
+            approvedBy: ADMIN_UID
+        });
+
+        notify("✓ Registratsiya muvaffaqiyatli tasdiqlandi.");
+    } catch (error) {
+        console.error("Approve error:", error);
+        notify("Tasdiqlashda xatolik: " + error.message);
+    }
+}
+
+
+// ==========================================
+// 19. REGISTRATSIYANI TAHRIRLASH
+// ==========================================
+
+async function editRecord(id) {
+    if (!isAdmin || auth.currentUser?.uid !== ADMIN_UID) {
+        notify("Administrator hisobiga qayta kiring.");
+        return;
+    }
+
+    const record = data.registrations.find(item => item.id === id);
+
+    if (!record) {
+        notify("Registratsiya topilmadi.");
+        return;
+    }
+
+    const topic = prompt("Referat mavzusi:", record.topic);
+    if (topic === null) return;
+
+    const teacher = prompt("Fan o‘qituvchisi:", record.teacher);
+    if (teacher === null) return;
+
+    if (!topic.trim() || !teacher.trim()) {
+        notify("Maydonlar bo‘sh bo‘lmasligi kerak.");
+        return;
+    }
+
+    try {
+        await db.ref("registrations/" + id).update({
+            topic: topic.trim(),
+            teacher: teacher.trim(),
+            editedAt: firebase.database.ServerValue.TIMESTAMP,
+            editedBy: ADMIN_UID
+        });
+
+        notify("Registratsiya muvaffaqiyatli tahrirlandi.");
+    } catch (error) {
+        console.error("Edit registration error:", error);
+        notify("Tahrirlashda xatolik: " + error.message);
+    }
+}
+
+
+// ==========================================
+// 20. REGISTRATSIYANI O‘CHIRISH
+// ==========================================
+
+async function deleteRecord(id) {
+    if (!isAdmin || auth.currentUser?.uid !== ADMIN_UID) {
+        notify("Administrator hisobiga qayta kiring.");
+        return;
+    }
+
+    const record = data.registrations.find(item => item.id === id);
+
+    if (!record) {
+        notify("Registratsiya topilmadi.");
+        return;
+    }
+
+    if (record.status === "approved") {
+        notify("Qabul qilingan registratsiyani o‘chirib bo‘lmaydi.");
+        return;
+    }
+
+    if (!confirm(
+        record.number + " raqamli registratsiyani o‘chirishni tasdiqlaysizmi?"
+    )) return;
+
+    try {
+        await db.ref("registrations/" + id).remove();
+
+        notify("Registratsiya muvaffaqiyatli o‘chirildi.");
+    } catch (error) {
+        console.error("Delete registration error:", error);
+        notify("O‘chirishda xatolik: " + error.message);
+    }
+}
 
     // ==========================================
     // 20. CSV EKSPORT
