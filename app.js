@@ -1,3 +1,4 @@
+
 (() => {
     "use strict";
 
@@ -77,7 +78,7 @@
 
         toastTimer = setTimeout(() => {
             toast.classList.remove("show");
-        }, 3000);
+        }, 4000);
     }
 
     function showMessage(id, message, isError = false) {
@@ -172,50 +173,40 @@
 
         modal.innerHTML = `
             <div class="success-modal-card">
-
-                <div class="success-icon">
-                    ✓
-                </div>
-
+                <div class="success-icon">✓</div>
                 <h2>Muvaffaqiyatli ro‘yxatdan o‘tdingiz!</h2>
-
                 <p class="success-description">
                     Sizning referat mavzuingiz ro‘yxatga olindi.
                 </p>
-
                 <div class="success-info">
                     <span>Talabaning F.I.Sh.</span>
                     <strong id="successStudentName"></strong>
                 </div>
-
                 <div class="success-number-box">
                     <span>Registratsiya raqami</span>
                     <strong id="successRegistrationNumber"></strong>
                 </div>
-
                 <button type="button" id="closeRegistrationSuccess">
                     Yopish
                 </button>
-
             </div>
         `;
 
         document.body.appendChild(modal);
 
-        $("closeRegistrationSuccess").addEventListener("click", closeSuccessModal);
+        $("closeRegistrationSuccess").addEventListener(
+            "click",
+            closeSuccessModal
+        );
 
         modal.addEventListener("click", event => {
-            if (event.target === modal) {
-                closeSuccessModal();
-            }
+            if (event.target === modal) closeSuccessModal();
         });
     }
 
     function closeSuccessModal() {
         const modal = $("registrationSuccessModal");
-        if (modal) {
-            modal.classList.remove("active");
-        }
+        if (modal) modal.classList.remove("active");
     }
 
     function showRegistrationSuccess(registration) {
@@ -223,157 +214,86 @@
 
         $("successStudentName").textContent = registration.student;
         $("successRegistrationNumber").textContent = registration.number;
-
         $("registrationSuccessModal").classList.add("active");
     }
 
-    // Oyna dizayni
     const successStyle = document.createElement("style");
 
     successStyle.textContent = `
         #registrationSuccessModal {
-            position: fixed;
-            inset: 0;
-            z-index: 99999;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            background: rgba(10, 25, 45, 0.68);
-            backdrop-filter: blur(5px);
+            position:fixed;
+            inset:0;
+            z-index:99999;
+            display:none;
+            align-items:center;
+            justify-content:center;
+            padding:20px;
+            background:rgba(10,25,45,.68);
+            backdrop-filter:blur(5px);
         }
-
-        #registrationSuccessModal.active {
-            display: flex;
-        }
-
+        #registrationSuccessModal.active {display:flex}
         .success-modal-card {
-            width: 100%;
-            max-width: 440px;
-            padding: 32px 26px;
-            border-radius: 22px;
-            background: #ffffff;
-            text-align: center;
-            box-shadow: 0 25px 70px rgba(0,0,0,0.22);
-            animation: successAppear 0.25s ease;
+            width:100%;
+            max-width:440px;
+            padding:32px 26px;
+            border-radius:22px;
+            background:#fff;
+            text-align:center;
+            box-shadow:0 25px 70px rgba(0,0,0,.22);
+            animation:successAppear .25s ease;
         }
-
         @keyframes successAppear {
-            from {
-                opacity: 0;
-                transform: translateY(20px) scale(0.96);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
+            from {opacity:0;transform:translateY(20px) scale(.96)}
+            to {opacity:1;transform:translateY(0) scale(1)}
         }
-
         .success-icon {
-            width: 68px;
-            height: 68px;
-            margin: 0 auto 20px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #e7f8ee;
-            color: #16a05d;
-            font-size: 42px;
-            font-weight: 800;
+            width:68px;height:68px;margin:0 auto 20px;
+            border-radius:50%;display:flex;align-items:center;
+            justify-content:center;background:#e7f8ee;
+            color:#16a05d;font-size:42px;font-weight:800;
         }
-
         .success-modal-card h2 {
-            margin: 0 0 10px;
-            color: #123b70;
-            font-size: 23px;
-            line-height: 1.35;
+            margin:0 0 10px;color:#123b70;
+            font-size:23px;line-height:1.35;
         }
-
         .success-description {
-            margin: 0 0 24px;
-            color: #718096;
-            font-size: 14px;
+            margin:0 0 24px;color:#718096;font-size:14px;
         }
-
-        .success-info,
-        .success-number-box {
-            padding: 16px;
-            margin-bottom: 12px;
-            border-radius: 12px;
-            text-align: left;
+        .success-info,.success-number-box {
+            padding:16px;margin-bottom:12px;
+            border-radius:12px;text-align:left;
         }
-
-        .success-info {
-            background: #f3f7fc;
+        .success-info {background:#f3f7fc}
+        .success-number-box {background:#eaf4ff;border:1px solid #cfe4ff}
+        .success-info span,.success-number-box span {
+            display:block;margin-bottom:7px;
+            color:#718096;font-size:12px;
         }
-
-        .success-number-box {
-            background: #eaf4ff;
-            border: 1px solid #cfe4ff;
-        }
-
-        .success-info span,
-        .success-number-box span {
-            display: block;
-            margin-bottom: 7px;
-            color: #718096;
-            font-size: 12px;
-        }
-
         .success-info strong {
-            display: block;
-            color: #123b70;
-            font-size: 16px;
-            overflow-wrap: anywhere;
+            display:block;color:#123b70;font-size:16px;
+            overflow-wrap:anywhere;
         }
-
         .success-number-box strong {
-            display: block;
-            color: #1768b5;
-            font-size: 24px;
-            font-weight: 800;
-            overflow-wrap: anywhere;
+            display:block;color:#1768b5;font-size:24px;
+            font-weight:800;overflow-wrap:anywhere;
         }
-
         #closeRegistrationSuccess {
-            width: 100%;
-            padding: 14px;
-            margin-top: 10px;
-            border: none;
-            border-radius: 11px;
-            background: #1768b5;
-            color: white;
-            font-size: 15px;
-            font-weight: 700;
-            cursor: pointer;
+            width:100%;padding:14px;margin-top:10px;
+            border:none;border-radius:11px;background:#1768b5;
+            color:white;font-size:15px;font-weight:700;cursor:pointer;
         }
-
-        #closeRegistrationSuccess:hover {
-            background: #123b70;
-        }
-
-        @media(max-width: 480px) {
-            .success-modal-card {
-                padding: 26px 18px;
-            }
-
-            .success-modal-card h2 {
-                font-size: 20px;
-            }
-
-            .success-number-box strong {
-                font-size: 21px;
-            }
+        #closeRegistrationSuccess:hover {background:#123b70}
+        @media(max-width:480px) {
+            .success-modal-card {padding:26px 18px}
+            .success-modal-card h2 {font-size:20px}
+            .success-number-box strong {font-size:21px}
         }
     `;
 
     document.head.appendChild(successStyle);
 
     document.addEventListener("keydown", event => {
-        if (event.key === "Escape") {
-            closeSuccessModal();
-        }
+        if (event.key === "Escape") closeSuccessModal();
     });
 
     // ==========================================
@@ -402,7 +322,6 @@
 
             await initializeAdminCounter();
             renderAdmin();
-
         } else {
             $("loginView").classList.remove("hidden");
             $("adminView").classList.add("hidden");
@@ -416,11 +335,10 @@
     });
 
     // ==========================================
-    // 5. FIREBASE MA'LUMOTLARINI O'QISH
+    // 5. FIREBASE MA'LUMOTLARINI O‘QISH
     // ==========================================
 
     function startDatabaseListeners() {
-
         db.ref(".info/connected").on("value", snapshot => {
             if (snapshot.val()) {
                 setDatabaseStatus("Firebase bilan bog‘landi", "online");
@@ -430,10 +348,7 @@
         });
 
         db.ref("students").on("value", snapshot => {
-            data.students = objectToArray(
-                snapshot.val(),
-                normalizeStudent
-            );
+            data.students = objectToArray(snapshot.val(), normalizeStudent);
 
             data.students.sort((a, b) =>
                 Number(a.course) - Number(b.course) ||
@@ -566,11 +481,7 @@
         event.preventDefault();
 
         if (!currentUser) {
-            showMessage(
-                "formMessage",
-                "Firebase bilan aloqa mavjud emas.",
-                true
-            );
+            showMessage("formMessage", "Firebase bilan aloqa mavjud emas.", true);
             return;
         }
 
@@ -579,11 +490,7 @@
         );
 
         if (!student) {
-            showMessage(
-                "formMessage",
-                "Talaba ma’lumotini tanlang.",
-                true
-            );
+            showMessage("formMessage", "Talaba ma’lumotini tanlang.", true);
             return;
         }
 
@@ -591,11 +498,7 @@
         const teacher = $("teacherInput").value.trim();
 
         if (!topic || !teacher) {
-            showMessage(
-                "formMessage",
-                "Barcha maydonlarni to‘ldiring.",
-                true
-            );
+            showMessage("formMessage", "Barcha maydonlarni to‘ldiring.", true);
             return;
         }
 
@@ -606,14 +509,11 @@
             const counterRef = db.ref("meta/lastNumber");
 
             const result = await counterRef.transaction(current => {
-                const oldNumber = Number(current) || 0;
-                return oldNumber + 1;
+                return (Number(current) || 0) + 1;
             });
 
             if (!result.committed) {
-                throw new Error(
-                    "Registratsiya raqamini olish imkoni bo‘lmadi."
-                );
+                throw new Error("Registratsiya raqamini olish imkoni bo‘lmadi.");
             }
 
             const serial = Number(result.snapshot.val());
@@ -626,23 +526,19 @@
                 student: student.name,
                 course: student.course,
                 group: student.group,
-                topic: topic,
-                teacher: teacher,
+                topic,
+                teacher,
                 date: today(),
                 createdAt: firebase.database.ServerValue.TIMESTAMP
             };
 
             const newRef = db.ref("registrations").push();
-
             await newRef.set(registration);
 
-            // Formani tozalash
             $("registrationForm").reset();
             refreshGroups();
 
-            // Talabaga F.I.Sh. va raqam ko‘rsatiladigan oyna
             showRegistrationSuccess(registration);
-
             notify("Referat muvaffaqiyatli ro‘yxatga olindi.");
 
         } catch (error) {
@@ -653,7 +549,6 @@
                 "Saqlashda xatolik yuz berdi: " + error.message,
                 true
             );
-
         } finally {
             setButtonLoading(button, false);
         }
@@ -734,11 +629,7 @@
         const button = $("loginForm").querySelector('button[type="submit"]');
 
         if (!login || !password) {
-            showMessage(
-                "loginMessage",
-                "Login va parolni kiriting.",
-                true
-            );
+            showMessage("loginMessage", "Login va parolni kiriting.", true);
             return;
         }
 
@@ -791,7 +682,6 @@
                     console.error(authError);
                 }
             }
-
         } finally {
             setButtonLoading(button, false);
         }
@@ -813,7 +703,6 @@
             $("adminPassword").value = "";
 
             notify("Admin hisobidan chiqildi.");
-
         } catch (error) {
             console.error(error);
             notify("Chiqishda xatolik yuz berdi.");
@@ -935,10 +824,8 @@
 
         try {
             await db.ref("students/" + student.id).set(student);
-
             resetStudentForm();
             notify("Talaba ma’lumoti saqlandi.");
-
         } catch (error) {
             console.error(error);
             notify("Talabani saqlashda xatolik: " + error.message);
@@ -989,7 +876,6 @@
         try {
             await db.ref("students/" + id).remove();
             notify("Talaba o‘chirildi.");
-
         } catch (error) {
             console.error(error);
             notify("O‘chirishda xatolik yuz berdi.");
@@ -1069,7 +955,6 @@
             });
 
             notify("Registratsiya yangilandi.");
-
         } catch (error) {
             console.error(error);
             notify("Yangilashda xatolik yuz berdi.");
@@ -1086,7 +971,6 @@
         try {
             await db.ref("registrations/" + id).remove();
             notify("Registratsiya o‘chirildi.");
-
         } catch (error) {
             console.error(error);
             notify("O‘chirishda xatolik yuz berdi.");
@@ -1151,125 +1035,374 @@
     });
 
     // ==========================================
-    // 18. CSV PARSER
+    // 18. EXCEL KUTUBXONASI
     // ==========================================
 
-    function parseCSVLine(line, delimiter) {
-        const result = [];
+    function loadXlsxLibrary() {
+        return new Promise((resolve, reject) => {
+            if (window.XLSX) {
+                resolve(window.XLSX);
+                return;
+            }
+
+            const script = document.createElement("script");
+
+            script.src =
+                "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+
+            script.onload = () => {
+                if (window.XLSX) resolve(window.XLSX);
+                else reject(new Error("Excel kutubxonasi yuklanmadi."));
+            };
+
+            script.onerror = () => {
+                reject(new Error(
+                    "Excel kutubxonasini yuklab bo‘lmadi. Internetni tekshiring."
+                ));
+            };
+
+            document.head.appendChild(script);
+        });
+    }
+
+    // ==========================================
+    // 19. CSV/TXT FAYLNI O‘QISH
+    // ==========================================
+
+    function parseStudentCSV(text) {
+        text = text.replace(/^\uFEFF/, "");
+
+        const firstLine = text.split(/\r?\n/).find(line => line.trim());
+        if (!firstLine) return [];
+
+        const delimiters = [";", "\t", ","];
+        let delimiter = ";";
+        let maxCount = -1;
+
+        delimiters.forEach(item => {
+            const count = firstLine.split(item).length;
+            if (count > maxCount) {
+                maxCount = count;
+                delimiter = item;
+            }
+        });
+
+        const rows = [];
+        let row = [];
         let value = "";
         let insideQuotes = false;
 
-        for (let i = 0; i < line.length; i++) {
-            const char = line[i];
+        for (let i = 0; i < text.length; i++) {
+            const char = text[i];
 
             if (char === '"') {
-                if (insideQuotes && line[i + 1] === '"') {
+                if (insideQuotes && text[i + 1] === '"') {
                     value += '"';
                     i++;
                 } else {
                     insideQuotes = !insideQuotes;
                 }
             } else if (char === delimiter && !insideQuotes) {
-                result.push(value.trim());
+                row.push(value.trim());
+                value = "";
+            } else if ((char === "\n" || char === "\r") && !insideQuotes) {
+                if (char === "\r" && text[i + 1] === "\n") i++;
+
+                row.push(value.trim());
+
+                if (row.some(cell => cell !== "")) rows.push(row);
+
+                row = [];
                 value = "";
             } else {
                 value += char;
             }
         }
 
-        result.push(value.trim());
-        return result;
-    }
+        row.push(value.trim());
+        if (row.some(cell => cell !== "")) rows.push(row);
 
-    function parseCSV(text) {
-        const cleanText = text.replace(/^\uFEFF/, "");
-        const lines = cleanText.split(/\r?\n/).filter(line => line.trim());
-
-        if (!lines.length) return [];
-
-        const firstLine = lines[0];
-        const delimiter = firstLine.includes(";") ? ";" : ",";
-
-        return lines.map(line => parseCSVLine(line, delimiter));
+        return rows;
     }
 
     // ==========================================
-    // 19. CSV IMPORT
+    // 20. EXCEL/CSV FAYLINI O‘QISH
     // ==========================================
 
-    $("importStudentsFile").addEventListener("change", async event => {
-        if (!isAdmin) {
-            notify("CSV yuklash uchun admin bo‘lishingiz kerak.");
-            event.target.value = "";
-            return;
-        }
+    async function readStudentFile(file) {
+        const extension = file.name.split(".").pop().toLowerCase();
 
-        const file = event.target.files[0];
-        if (!file) return;
+        if (["xlsx", "xls"].includes(extension)) {
+            const XLSX = await loadXlsxLibrary();
+            const buffer = await file.arrayBuffer();
 
-        try {
-            const text = await file.text();
-            const rows = parseCSV(text);
+            const workbook = XLSX.read(buffer, {
+                type: "array"
+            });
 
-            let added = 0;
-            let skipped = 0;
+            const sheetName = workbook.SheetNames[0];
 
-            for (const row of rows) {
-                if (row.length < 3) {
-                    skipped++;
-                    continue;
-                }
-
-                const course = String(row[0] || "").trim();
-                const group = String(row[1] || "").trim();
-                const name = String(row.slice(2).join(" ") || "").trim();
-
-                if (/course|bosqich/i.test(course)) continue;
-
-                if (!["1", "2", "3", "4", "5"].includes(course) ||
-                    !group || !name) {
-                    skipped++;
-                    continue;
-                }
-
-                const exists = data.students.some(student =>
-                    String(student.course) === course &&
-                    student.group.toLowerCase() === group.toLowerCase() &&
-                    student.name.toLowerCase() === name.toLowerCase()
-                );
-
-                if (exists) {
-                    skipped++;
-                    continue;
-                }
-
-                const student = {
-                    id: makeId(),
-                    course,
-                    group,
-                    name
-                };
-
-                await db.ref("students/" + student.id).set(student);
-                added++;
+            if (!sheetName) {
+                throw new Error("Excel faylida jadval topilmadi.");
             }
 
-            notify(
-                added + " ta talaba yuklandi. " +
-                skipped + " ta qator o‘tkazib yuborildi."
+            return XLSX.utils.sheet_to_json(
+                workbook.Sheets[sheetName],
+                {
+                    header: 1,
+                    defval: "",
+                    raw: false
+                }
             );
-
-        } catch (error) {
-            console.error(error);
-            notify("CSV faylni o‘qishda xatolik yuz berdi.");
-
-        } finally {
-            event.target.value = "";
         }
-    });
+
+        if (extension === "csv" || extension === "txt") {
+            return parseStudentCSV(await file.text());
+        }
+
+        throw new Error("XLSX, XLS, CSV yoki TXT fayl tanlang.");
+    }
 
     // ==========================================
-    // 20. ESKI LOCALSTORAGE MA'LUMOTLARINI KO‘CHIRISH
+    // 21. TALABA MA'LUMOTLARINI TOZALASH
+    // ==========================================
+
+    function cleanImportedName(value) {
+        let name = String(value || "").trim();
+
+        name = name
+            .replace(/\s+/g, " ")
+            .replace(/[ʻʼ`‘’]/g, "'")
+            .replace(/OФGФLI/gi, "O'G'LI")
+            .replace(/O'G'LI/gi, "O'G'LI")
+            .replace(/O G LI/gi, "O'G'LI");
+
+        return name;
+    }
+
+    function cleanImportedGroup(value) {
+        return String(value || "")
+            .trim()
+            .replace(/\.0$/, "");
+    }
+
+    function getImportedCourse(courseValue, groupValue) {
+        const courseText = String(courseValue || "").trim();
+
+        const courseMatch = courseText.match(/^([1-5])(?:\D|$)/);
+
+        if (courseMatch) {
+            return courseMatch[1];
+        }
+
+        const group = cleanImportedGroup(groupValue);
+        const groupMatch = group.match(/^([1-5])\d{2}$/);
+
+        if (groupMatch) {
+            return groupMatch[1];
+        }
+
+        return "";
+    }
+
+    function getStudentColumnIndexes(headerRow) {
+        const headers = headerRow.map(value =>
+            String(value || "").toLowerCase().trim()
+        );
+
+        const nameIndex = headers.findIndex(value =>
+            value.includes("f.i.sh") ||
+            value.includes("fio") ||
+            value.includes("familiya") ||
+            value.includes("talaba")
+        );
+
+        const groupIndex = headers.findIndex(value =>
+            value.includes("guruh") ||
+            value.includes("group")
+        );
+
+        const courseIndex = headers.findIndex(value =>
+            value.includes("kurs") ||
+            value.includes("bosqich")
+        );
+
+        return {
+            nameIndex: nameIndex >= 0 ? nameIndex : 0,
+            groupIndex: groupIndex >= 0 ? groupIndex : 1,
+            courseIndex: courseIndex >= 0 ? courseIndex : 2
+        };
+    }
+
+    function isStudentHeaderRow(row) {
+        const text = row.join(" ").toLowerCase();
+
+        return (
+            text.includes("f.i.sh") ||
+            text.includes("fio") ||
+            text.includes("familiya") ||
+            text.includes("talaba") ||
+            text.includes("guruh") ||
+            text.includes("group")
+        );
+    }
+
+    function convertStudentRows(rows) {
+        if (!rows || !rows.length) {
+            throw new Error("Faylda ma’lumot topilmadi.");
+        }
+
+        const hasHeader = isStudentHeaderRow(rows[0]);
+        const startIndex = hasHeader ? 1 : 0;
+
+        const columns = getStudentColumnIndexes(
+            hasHeader ? rows[0] : []
+        );
+
+        const students = [];
+        let skipped = 0;
+
+        for (let i = startIndex; i < rows.length; i++) {
+            const row = rows[i];
+
+            if (!row || !row.length) {
+                skipped++;
+                continue;
+            }
+
+            const name = cleanImportedName(row[columns.nameIndex]);
+            const group = cleanImportedGroup(row[columns.groupIndex]);
+
+            const course = getImportedCourse(
+                row[columns.courseIndex],
+                group
+            );
+
+            if (!name || !group || !course) {
+                skipped++;
+                continue;
+            }
+
+            if (!/^\d{3}$/.test(group)) {
+                skipped++;
+                continue;
+            }
+
+            students.push({
+                id: makeId(),
+                course,
+                group,
+                name
+            });
+        }
+
+        return { students, skipped };
+    }
+
+    // ==========================================
+    // 22. TAKRORIY TALABALARNI ANIQLASH
+    // ==========================================
+
+    function getStudentImportKey(student) {
+        return [
+            String(student.course).trim(),
+            String(student.group).trim().toLowerCase(),
+            String(student.name)
+                .trim()
+                .toLowerCase()
+                .replace(/\s+/g, " ")
+        ].join("|");
+    }
+
+    // ==========================================
+    // 23. EXCEL/CSV ORQALI TALABALAR YUKLASH
+    // ==========================================
+
+    const importInput = $("importStudentsFile");
+
+    if (importInput) {
+        importInput.setAttribute(
+            "accept",
+            ".xlsx,.xls,.csv,.txt"
+        );
+
+        importInput.addEventListener("change", async event => {
+            const input = event.target;
+            const file = input.files[0];
+
+            if (!file) return;
+
+            if (!isAdmin) {
+                notify("Talabalarni yuklash uchun administrator bo‘lishingiz kerak.");
+                input.value = "";
+                return;
+            }
+
+            const button = $("importStudentsBtn");
+
+            setButtonLoading(
+                button,
+                true,
+                "Talabalar yuklanmoqda..."
+            );
+
+            try {
+                notify("Fayl o‘qilmoqda...");
+
+                const rows = await readStudentFile(file);
+                const result = convertStudentRows(rows);
+
+                if (!result.students.length) {
+                    throw new Error(
+                        "Fayldan talaba ma’lumotlari topilmadi. Ustunlarni tekshiring."
+                    );
+                }
+
+                const existingKeys = new Set(
+                    data.students.map(getStudentImportKey)
+                );
+
+                let added = 0;
+                let duplicates = 0;
+                let failed = 0;
+
+                for (const student of result.students) {
+                    const key = getStudentImportKey(student);
+
+                    if (existingKeys.has(key)) {
+                        duplicates++;
+                        continue;
+                    }
+
+                    try {
+                        await db.ref("students/" + student.id).set(student);
+                        existingKeys.add(key);
+                        added++;
+                    } catch (error) {
+                        console.error("Talaba yuklash xatosi:", error);
+                        failed++;
+                    }
+                }
+
+                notify(
+                    "Yuklash yakunlandi! Qo‘shildi: " + added +
+                    " | Takroriy: " + duplicates +
+                    " | Noto‘g‘ri qatorlar: " + result.skipped +
+                    " | Xatolik: " + failed
+                );
+
+            } catch (error) {
+                console.error("Import xatosi:", error);
+                notify("Faylni yuklashda xatolik: " + error.message);
+            } finally {
+                setButtonLoading(button, false);
+                input.value = "";
+            }
+        });
+    }
+
+    // ==========================================
+    // 24. ESKI LOCALSTORAGE MA'LUMOTLARINI KO‘CHIRISH
     // ==========================================
 
     async function migrateOldData() {
@@ -1371,16 +1504,18 @@
         } catch (error) {
             console.error("Migration error:", error);
             notify("Ko‘chirishda xatolik: " + error.message);
-
         } finally {
             setButtonLoading(button, false);
         }
     }
 
-    $("migrateLocalBtn").addEventListener("click", migrateOldData);
+    const migrateButton = $("migrateLocalBtn");
+    if (migrateButton) {
+        migrateButton.addEventListener("click", migrateOldData);
+    }
 
     // ==========================================
-    // 21. ESKI REGISTRATSIYA RAQAMLARINI HISOBGA OLISH
+    // 25. REGISTRATSIYA RAQAMLARINI HISOBGA OLISH
     // ==========================================
 
     async function initializeAdminCounter() {
@@ -1406,18 +1541,14 @@
     }
 
     // ==========================================
-    // 22. ADMIN PAROLINI ALMASHTIRISH
+    // 26. ADMIN PAROLINI ALMASHTIRISH
     // ==========================================
 
     $("passwordForm").addEventListener("submit", async event => {
         event.preventDefault();
 
         if (!isAdmin || !auth.currentUser) {
-            showMessage(
-                "passwordMessage",
-                "Admin hisobiga kiring.",
-                true
-            );
+            showMessage("passwordMessage", "Admin hisobiga kiring.", true);
             return;
         }
 
@@ -1476,7 +1607,7 @@
     });
 
     // ==========================================
-    // 23. DASTLABKI HOLAT
+    // 27. DASTLABKI HOLAT
     // ==========================================
 
     renderRegistrations();
