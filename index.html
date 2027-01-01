@@ -2,758 +2,408 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#102a43">
+  <meta name="description" content="SamDVMCHBU referatlarni elektron ro‘yxatga olish platformasi">
+  <title>Referat platformasi | SamDVMCHBU</title>
 
-    <meta name="theme-color" content="#102a43">
-    <meta name="description" content="Samarqand davlat veterinariya meditsinasi, chorvachilik va biotexnologiyalar universiteti referatlarni ro‘yxatga olish elektron platformasi">
-
-    <title>Referat Platformasi | SamDVMCHBU</title>
-
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-
-    <!-- CSS -->
-    <link rel="stylesheet" href="./style.css?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 
 <body>
+  <div class="loader" id="pageLoader">
+    <div class="loader-spinner"></div>
+    <p>Platforma yuklanmoqda...</p>
+  </div>
 
-    <!-- SAYT YUKLANISHI -->
-    <div class="page-loader" id="pageLoader">
-        <div class="loader-content">
-            <div class="loader-spinner"></div>
-            <p>Platforma yuklanmoqda...</p>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#home">
+        <div class="brand-mark"><i class="fa-solid fa-graduation-cap"></i></div>
+        <div class="brand-name">
+          <strong>REFERAT</strong>
+          <span>ELEKTRON PLATFORMASI</span>
         </div>
-    </div>
+      </a>
 
-    <!-- HEADER -->
-    <header class="header">
-        <div class="container header-inner">
-            <a href="#home" class="brand">
-                <div class="brand-logo">
-                    <i class="fa-solid fa-graduation-cap"></i>
-                </div>
-                <div class="brand-text">
-                    <strong>REFERAT</strong>
-                    <span>ELEKTRON PLATFORMASI</span>
-                </div>
-            </a>
-
-            <nav class="header-nav">
-                <a href="#home" class="nav-link active">Bosh sahifa</a>
-                <a href="#registration" class="nav-link">Ro‘yxatdan o‘tish</a>
-                <a href="#registry" class="nav-link">Referatlar</a>
-            </nav>
-
-            <button class="admin-open-btn" id="adminOpenBtn" type="button">
-                <i class="fa-solid fa-user-shield"></i>
-                <span>Admin panel</span>
-            </button>
-
-            <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Menyuni ochish">
-                <i class="fa-solid fa-bars"></i>
-            </button>
-        </div>
-    </header>
-
-    <!-- MOBIL MENYU -->
-    <div class="mobile-menu" id="mobileMenu">
+      <nav class="desktop-nav">
         <a href="#home">Bosh sahifa</a>
         <a href="#registration">Ro‘yxatdan o‘tish</a>
         <a href="#registry">Referatlar</a>
+      </nav>
+
+      <button class="button button-admin" id="adminOpenBtn">
+        <i class="fa-solid fa-user-shield"></i> Admin panel
+      </button>
+
+      <button class="menu-toggle" id="mobileMenuBtn" aria-label="Menyu">
+        <i class="fa-solid fa-bars"></i>
+      </button>
     </div>
 
-    <main>
+    <nav class="mobile-nav" id="mobileMenu">
+      <a href="#home">Bosh sahifa</a>
+      <a href="#registration">Ro‘yxatdan o‘tish</a>
+      <a href="#registry">Referatlar</a>
+    </nav>
+  </header>
 
-        <!-- HERO -->
-        <section class="hero" id="home">
-            <div class="container hero-inner">
-
-                <div class="hero-content">
-                    <div class="hero-label">
-                        <span class="hero-label-dot"></span>
-                        ELEKTRON TA'LIM PLATFORMASI
-                    </div>
-
-                    <h1>
-                        Referatlarni
-                        <span>ro‘yxatga olish</span>
-                        elektron tizimi
-                    </h1>
-
-                    <p class="hero-description">
-                        Talabalar tomonidan tayyorlanadigan referat mavzularini
-                        elektron shaklda ro‘yxatdan o‘tkazish, kuzatish va
-                        boshqarish uchun yagona platforma.
-                    </p>
-
-                    <div class="hero-actions">
-                        <a href="#registration" class="btn btn-primary">
-                            <i class="fa-solid fa-plus"></i>
-                            Referat ro‘yxatdan o‘tkazish
-                        </a>
-
-                        <a href="#registry" class="btn btn-outline">
-                            <i class="fa-solid fa-list"></i>
-                            Ro‘yxatni ko‘rish
-                        </a>
-                    </div>
-
-                    <div class="hero-note">
-                        <i class="fa-solid fa-cloud"></i>
-                        Ma'lumotlar yagona elektron bazada saqlanadi
-                    </div>
-                </div>
-
-                <div class="hero-visual">
-                    <div class="hero-card main-hero-card">
-                        <div class="hero-card-top">
-                            <div class="hero-card-icon">
-                                <i class="fa-solid fa-file-lines"></i>
-                            </div>
-                            <span class="hero-card-status">
-                                <span></span>
-                                ONLINE
-                            </span>
-                        </div>
-
-                        <div class="hero-card-number">
-                            <span>ELEKTRON REYESTR</span>
-                            <strong>REF-2027</strong>
-                        </div>
-
-                        <div class="hero-card-line"></div>
-
-                        <div class="hero-card-bottom">
-                            <div>
-                                <span>Tizim holati</span>
-                                <strong>Faol</strong>
-                            </div>
-                            <i class="fa-solid fa-shield-halved"></i>
-                        </div>
-                    </div>
-
-                    <div class="floating-card floating-card-one">
-                        <div class="floating-icon">
-                            <i class="fa-solid fa-cloud-arrow-up"></i>
-                        </div>
-                        <div>
-                            <strong>Bulutli saqlash</strong>
-                            <span>Firebase bazasi</span>
-                        </div>
-                    </div>
-
-                    <div class="floating-card floating-card-two">
-                        <div class="floating-icon green">
-                            <i class="fa-solid fa-check"></i>
-                        </div>
-                        <div>
-                            <strong>Tezkor ro‘yxat</strong>
-                            <span>Onlayn tizim</span>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-
-        <!-- STATISTIKA -->
-        <section class="statistics-section">
-            <div class="container">
-                <div class="statistics-grid">
-
-                    <div class="stat-card">
-                        <div class="stat-icon blue">
-                            <i class="fa-solid fa-file-lines"></i>
-                        </div>
-                        <div class="stat-info">
-                            <span>Jami referatlar</span>
-                            <strong id="statTotal">0</strong>
-                        </div>
-                    </div>
-
-                    <div class="stat-card">
-                        <div class="stat-icon green">
-                            <i class="fa-solid fa-calendar-day"></i>
-                        </div>
-                        <div class="stat-info">
-                            <span>Bugun ro‘yxatga olingan</span>
-                            <strong id="statToday">0</strong>
-                        </div>
-                    </div>
-
-                    <div class="stat-card">
-                        <div class="stat-icon orange">
-                            <i class="fa-solid fa-users"></i>
-                        </div>
-                        <div class="stat-info">
-                            <span>Referat topshirgan talabalar</span>
-                            <strong id="statStudents">0</strong>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-        </section>
-
-        <!-- RO‘YXATDAN O‘TISH -->
-        <section class="section registration-section" id="registration">
-            <div class="container">
-
-                <div class="section-heading">
-                    <div>
-                        <span class="section-eyebrow">ELEKTRON RO‘YXAT</span>
-                        <h2>Referatni ro‘yxatdan o‘tkazish</h2>
-                        <p>Quyidagi ma'lumotlarni to‘liq va to‘g‘ri kiriting.</p>
-                    </div>
-                    <div class="section-heading-icon">
-                        <i class="fa-solid fa-pen-to-square"></i>
-                    </div>
-                </div>
-
-                <div class="registration-layout">
-
-                    <div class="registration-form-card">
-                        <div class="form-card-heading">
-                            <div class="form-heading-icon">
-                                <i class="fa-solid fa-file-circle-plus"></i>
-                            </div>
-                            <div>
-                                <h3>Yangi referat</h3>
-                                <p>Ro‘yxatdan o‘tkazish shakli</p>
-                            </div>
-                        </div>
-
-                        <form id="registrationForm">
-                            <div class="form-grid">
-
-                                <div class="form-group">
-                                    <label for="courseSelect">
-                                        <i class="fa-solid fa-graduation-cap"></i>
-                                        Bosqich <span>*</span>
-                                    </label>
-                                    <select id="courseSelect" name="course" required>
-                                        <option value="">Bosqichni tanlang</option>
-                                    </select>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="groupSelect">
-                                        <i class="fa-solid fa-people-group"></i>
-                                        Guruh <span>*</span>
-                                    </label>
-                                    <select id="groupSelect" name="group" required>
-                                        <option value="">Avval bosqichni tanlang</option>
-                                    </select>
-                                </div>
-
-                                <div class="form-group full-width">
-                                    <label for="studentSelect">
-                                        <i class="fa-solid fa-user-graduate"></i>
-                                        Talabaning F.I.Sh. <span>*</span>
-                                    </label>
-                                    <select id="studentSelect" name="student" required>
-                                        <option value="">Avval guruhni tanlang</option>
-                                    </select>
-                                </div>
-
-                                <div class="form-group full-width">
-                                    <label for="topicInput">
-                                        <i class="fa-solid fa-book-open"></i>
-                                        Referat mavzusi <span>*</span>
-                                    </label>
-                                    <textarea id="topicInput" name="topic" rows="4"
-                                        placeholder="Referat mavzusini to‘liq kiriting..."
-                                        required></textarea>
-                                </div>
-
-                                <div class="form-group full-width">
-                                    <label for="teacherInput">
-                                        <i class="fa-solid fa-chalkboard-user"></i>
-                                        Mas'ul o‘qituvchi <span>*</span>
-                                    </label>
-                                    <input type="text" id="teacherInput" name="teacher"
-                                        placeholder="O‘qituvchining F.I.Sh." required>
-                                </div>
-
-                            </div>
-
-                            <div class="form-message" id="formMessage" role="status"></div>
-
-                            <button type="submit" class="btn btn-primary submit-btn">
-                                <i class="fa-solid fa-cloud-arrow-up"></i>
-                                Referatni ro‘yxatdan o‘tkazish
-                            </button>
-
-                            <p class="form-security-note">
-                                <i class="fa-solid fa-lock"></i>
-                                Kiritilgan ma'lumotlar elektron bazaga saqlanadi.
-                            </p>
-                        </form>
-                    </div>
-
-                    <aside class="registration-info">
-
-                        <div class="info-card info-card-dark">
-                            <div class="info-card-icon">
-                                <i class="fa-solid fa-circle-info"></i>
-                            </div>
-                            <h3>Ro‘yxatdan o‘tkazish tartibi</h3>
-                            <p>
-                                Referat mavzusini ro‘yxatdan o‘tkazish uchun
-                                talabaning bosqichi, guruhi va F.I.Sh. to‘g‘ri
-                                tanlanishi lozim.
-                            </p>
-                        </div>
-
-                        <div class="info-card">
-                            <div class="info-card-icon light-blue">
-                                <i class="fa-solid fa-list-check"></i>
-                            </div>
-                            <h3>Ma'lumotlarni tekshiring</h3>
-                            <p>
-                                Referat mavzusi va mas'ul o‘qituvchi haqidagi
-                                ma'lumotlarni yuborishdan oldin tekshiring.
-                            </p>
-                        </div>
-
-                        <div class="info-card">
-                            <div class="info-card-icon light-green">
-                                <i class="fa-solid fa-database"></i>
-                            </div>
-                            <h3>Yagona elektron baza</h3>
-                            <p>
-                                Ro‘yxatga olingan ma'lumotlar Firebase bazasida
-                                saqlanadi va boshqa foydalanuvchilarga ham
-                                ko‘rinadi.
-                            </p>
-                        </div>
-
-                    </aside>
-                </div>
-            </div>
-        </section>
-
-        <!-- REFERATLAR REYESTRI -->
-        <section class="section registry-section" id="registry">
-            <div class="container">
-
-                <div class="section-heading">
-                    <div>
-                        <span class="section-eyebrow">UMUMIY MA'LUMOTLAR</span>
-                        <h2>Referatlar elektron reyestri</h2>
-                        <p>Ro‘yxatga olingan referat mavzulari.</p>
-                    </div>
-                    <div class="section-heading-icon">
-                        <i class="fa-solid fa-table-list"></i>
-                    </div>
-                </div>
-
-                <div class="registry-card">
-                    <div class="registry-toolbar">
-
-                        <div class="registry-search">
-                            <i class="fa-solid fa-magnifying-glass"></i>
-                            <input type="search" id="searchInput"
-                                placeholder="Talaba, mavzu yoki o‘qituvchi bo‘yicha qidirish...">
-                        </div>
-
-                        <div class="registry-filter">
-                            <select id="filterCourse">
-                                <option value="">Barcha bosqichlar</option>
-                                <option value="1">1-bosqich</option>
-                                <option value="2">2-bosqich</option>
-                                <option value="3">3-bosqich</option>
-                                <option value="4">4-bosqich</option>
-                                <option value="5">5-bosqich</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="table-container">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>№</th>
-                                    <th>Reyestr raqami</th>
-                                    <th>Talaba F.I.Sh.</th>
-                                    <th>Bosqich</th>
-                                    <th>Guruh</th>
-                                    <th>Referat mavzusi</th>
-                                    <th>O‘qituvchi</th>
-                                    <th>Sana</th>
-                                </tr>
-                            </thead>
-                            <tbody id="registrationsBody">
-                                <tr>
-                                    <td colspan="8" class="empty-state">
-                                        <i class="fa-solid fa-spinner fa-spin"></i>
-                                        Ma'lumotlar yuklanmoqda...
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div class="registry-footer">
-                        <span>
-                            Jami natijalar:
-                            <strong id="resultCount">0</strong>
-                        </span>
-                        <span class="registry-live">
-                            <span></span>
-                            Jonli yangilanish
-                        </span>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-
-    </main>
-
-    <!-- FOOTER -->
-    <footer class="footer">
-        <div class="container">
-
-            <div class="footer-content">
-                <div class="footer-brand">
-                    <div class="footer-logo">
-                        <i class="fa-solid fa-graduation-cap"></i>
-                    </div>
-                    <div>
-                        <strong>REFERAT PLATFORMASI</strong>
-                        <span>Elektron ro‘yxatga olish tizimi</span>
-                    </div>
-                </div>
-
-                <div class="footer-university">
-                    Samarqand davlat veterinariya meditsinasi,
-                    chorvachilik va biotexnologiyalar universiteti
-                </div>
-            </div>
-
-            <div class="footer-bottom">
-                <span>© 2027 Referat elektron platformasi</span>
-                <span>Yagona elektron ma'lumotlar bazasi</span>
-            </div>
-
+  <main>
+    <section class="hero" id="home">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="live-dot"></span> ELEKTRON TA'LIM PLATFORMASI</div>
+          <h1>Referatlarni <span>ro‘yxatga olish</span> elektron tizimi</h1>
+          <p>
+            Talabalar referat mavzularini yagona elektron bazada ro‘yxatdan
+            o‘tkazish, kuzatish va boshqarish uchun qulay platforma.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#registration">
+              <i class="fa-solid fa-plus"></i> Referat ro‘yxatdan o‘tkazish
+            </a>
+            <a class="button button-light" href="#registry">
+              <i class="fa-solid fa-list"></i> Reyestrni ko‘rish
+            </a>
+          </div>
+          <div class="hero-note">
+            <i class="fa-solid fa-cloud"></i>
+            Ma’lumotlar Firebase elektron bazasida saqlanadi
+          </div>
         </div>
-    </footer>
 
-    <!-- ADMIN MODAL -->
-    <div class="modal-overlay" id="adminModal" style="display:none;">
-        <div class="admin-modal">
-
-            <button type="button" class="modal-close" id="adminCloseBtn" aria-label="Yopish">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-
-            <!-- ADMIN LOGIN -->
-            <div class="login-view" id="loginView">
-                <div class="login-logo">
-                    <i class="fa-solid fa-user-shield"></i>
-                </div>
-
-                <span class="section-eyebrow">XAVFSIZ KIRISH</span>
-                <h2>Administrator paneli</h2>
-
-                <p class="login-description">
-                    Davom etish uchun administrator hisobingiz orqali tizimga kiring.
-                </p>
-
-                <form id="loginForm">
-                    <div class="form-group">
-                        <label for="adminLogin">Elektron pochta</label>
-                        <div class="input-with-icon">
-                            <i class="fa-solid fa-envelope"></i>
-                            <input type="email" id="adminLogin"
-                                placeholder="Administrator email"
-                                autocomplete="username" required>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="adminPassword">Parol</label>
-                        <div class="input-with-icon">
-                            <i class="fa-solid fa-lock"></i>
-                            <input type="password" id="adminPassword"
-                                placeholder="Parolingizni kiriting"
-                                autocomplete="current-password" required>
-                        </div>
-                    </div>
-
-                    <div class="form-message" id="loginMessage" role="alert"></div>
-
-                    <button type="submit" class="btn btn-primary login-submit">
-                        <i class="fa-solid fa-right-to-bracket"></i>
-                        Tizimga kirish
-                    </button>
-                </form>
-
-                <p class="login-security">
-                    <i class="fa-solid fa-shield-halved"></i>
-                    Himoyalangan administrator kirishi
-                </p>
+        <div class="hero-art">
+          <div class="hero-document">
+            <div class="document-top">
+              <div class="document-icon"><i class="fa-solid fa-file-lines"></i></div>
+              <span><i class="fa-solid fa-circle"></i> ONLINE</span>
             </div>
-
-            <!-- ADMIN PANEL -->
-            <div class="admin-view" id="adminView" style="display:none;">
-
-                <div class="admin-header">
-                    <div class="admin-heading">
-                        <div class="admin-avatar">
-                            <i class="fa-solid fa-user-shield"></i>
-                        </div>
-                        <div>
-                            <span>ADMINISTRATOR</span>
-                            <h2>Boshqaruv paneli</h2>
-                        </div>
-                    </div>
-
-                    <button type="button" class="logout-btn" id="logoutBtn">
-                        <i class="fa-solid fa-right-from-bracket"></i>
-                        Chiqish
-                    </button>
-                </div>
-
-                <!-- ADMIN TABS -->
-                <div class="admin-tabs">
-                    <button type="button" class="admin-tab active" id="studentsTab">
-                        <i class="fa-solid fa-users"></i>
-                        Talabalar
-                    </button>
-                    <button type="button" class="admin-tab" id="recordsTab">
-                        <i class="fa-solid fa-file-lines"></i>
-                        Referatlar
-                    </button>
-                    <button type="button" class="admin-tab" id="settingsTab">
-                        <i class="fa-solid fa-gear"></i>
-                        Sozlamalar
-                    </button>
-                </div>
-
-                <!-- TALABALAR PANELI -->
-                <section class="admin-panel" id="studentsPanel">
-                    <div class="admin-panel-heading">
-                        <div>
-                            <h3>Talabalar bazasi</h3>
-                            <p>Talabalarni qo‘shish, tahrirlash va boshqarish.</p>
-                        </div>
-                        <div class="admin-count">
-                            <strong id="adminStudentCount">0</strong>
-                            <span>Talaba</span>
-                        </div>
-                    </div>
-
-                    <form id="studentForm" class="student-form">
-                        <input type="hidden" id="studentEditId">
-
-                        <div class="form-grid">
-                            <div class="form-group">
-                                <label for="adminCourse">Bosqich</label>
-                                <select id="adminCourse" required>
-                                    <option value="">Bosqichni tanlang</option>
-                                    <option value="1">1-bosqich</option>
-                                    <option value="2">2-bosqich</option>
-                                    <option value="3">3-bosqich</option>
-                                    <option value="4">4-bosqich</option>
-                                    <option value="5">5-bosqich</option>
-                                </select>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="adminGroup">Guruh</label>
-                                <input type="text" id="adminGroup"
-                                    placeholder="Masalan: Vet-101" required>
-                            </div>
-
-                            <div class="form-group full-width">
-                                <label for="adminStudentName">Talabaning F.I.Sh.</label>
-                                <input type="text" id="adminStudentName"
-                                    placeholder="Familiya, ism, sharif" required>
-                            </div>
-                        </div>
-
-                        <div class="admin-form-actions">
-                            <button type="submit" class="btn btn-primary" id="saveStudentBtn">
-                                <i class="fa-solid fa-plus"></i>
-                                Talaba qo‘shish
-                            </button>
-
-                            <button type="button" class="btn btn-secondary" id="cancelStudentEdit">
-                                Bekor qilish
-                            </button>
-                        </div>
-                    </form>
-
-                    <div class="import-box">
-                        <div class="import-info">
-                            <div class="import-icon">
-                                <i class="fa-solid fa-file-excel"></i>
-                            </div>
-                            <div>
-                                <strong>Excel / CSV orqali yuklash</strong>
-                                <p>Talabalar ro‘yxatini fayl orqali bazaga kiriting.</p>
-                            </div>
-                        </div>
-
-                        <label for="importStudentsFile" class="btn btn-outline import-button">
-                            <i class="fa-solid fa-upload"></i>
-                            Fayl tanlash
-                        </label>
-
-                        <input type="file" id="importStudentsFile"
-                            accept=".xlsx,.xls,.csv" hidden>
-                    </div>
-
-                    <div class="table-container admin-table-container">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>№</th>
-                                    <th>Bosqich</th>
-                                    <th>Guruh</th>
-                                    <th>Talaba F.I.Sh.</th>
-                                    <th>Amallar</th>
-                                </tr>
-                            </thead>
-                            <tbody id="adminStudentsBody">
-                                <tr>
-                                    <td colspan="5">Ma'lumotlar yuklanmoqda...</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
-
-                <!-- REFERATLAR PANELI -->
-                <section class="admin-panel" id="recordsPanel" style="display:none;">
-                    <div class="admin-panel-heading">
-                        <div>
-                            <h3>Referatlar boshqaruvi</h3>
-                            <p>Ro‘yxatga olingan referatlarni ko‘rish va boshqarish.</p>
-                        </div>
-                    </div>
-
-                    <div class="admin-record-actions">
-                        <button type="button" class="btn btn-outline" id="exportCsvBtn"
-                            onclick="window.exportReferatsCSV && window.exportReferatsCSV()">
-                            <i class="fa-solid fa-file-csv"></i>
-                            CSV yuklab olish
-                        </button>
-                    </div>
-
-                    <div class="table-container admin-table-container">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>№</th>
-                                    <th>Reyestr raqami</th>
-                                    <th>Talaba</th>
-                                    <th>Bosqich</th>
-                                    <th>Guruh</th>
-                                    <th>Mavzu</th>
-                                    <th>O‘qituvchi</th>
-                                    <th>Sana</th>
-                                    <th>Amal</th>
-                                </tr>
-                            </thead>
-                            <tbody id="adminRecordsBody">
-                                <tr>
-                                    <td colspan="9">Ma'lumotlar yuklanmoqda...</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
-
-                <!-- SOZLAMALAR PANELI -->
-                <section class="admin-panel" id="settingsPanel" style="display:none;">
-                    <div class="admin-panel-heading">
-                        <div>
-                            <h3>Tizim sozlamalari</h3>
-                            <p>Administrator hisobini boshqarish.</p>
-                        </div>
-                    </div>
-
-                    <div class="settings-card">
-                        <div class="settings-card-heading">
-                            <div class="settings-icon">
-                                <i class="fa-solid fa-key"></i>
-                            </div>
-                            <div>
-                                <h4>Administrator parolini almashtirish</h4>
-                                <p>Yangi parol kamida 6 ta belgidan iborat bo‘lishi kerak.</p>
-                            </div>
-                        </div>
-
-                        <form id="passwordForm">
-                            <div class="form-group">
-                                <label for="currentAdminPassword">Joriy parol</label>
-                                <input type="password" id="currentAdminPassword"
-                                    autocomplete="current-password" required>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="newAdminPassword">Yangi parol</label>
-                                <input type="password" id="newAdminPassword"
-                                    minlength="6" autocomplete="new-password" required>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="repeatAdminPassword">Yangi parolni takrorlang</label>
-                                <input type="password" id="repeatAdminPassword"
-                                    minlength="6" autocomplete="new-password" required>
-                            </div>
-
-                            <div class="form-message" id="passwordMessage" role="status"></div>
-
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fa-solid fa-lock"></i>
-                                Parolni yangilash
-                            </button>
-                        </form>
-                    </div>
-
-                    <div class="settings-card database-status-card">
-                        <div class="settings-card-heading">
-                            <div class="settings-icon green">
-                                <i class="fa-solid fa-database"></i>
-                            </div>
-                            <div>
-                                <h4>Firebase ma'lumotlar bazasi</h4>
-                                <p>Platformaning umumiy ma'lumotlar ombori.</p>
-                            </div>
-                        </div>
-
-                        <div class="database-status">
-                            <span class="database-status-dot"></span>
-                            <strong>Firebase ulanishi faollashtirilgan</strong>
-                        </div>
-                    </div>
-                </section>
-
+            <div class="document-caption">ELEKTRON REYESTR</div>
+            <div class="document-number">REF-2027</div>
+            <div class="document-lines"><i></i><i></i><i></i></div>
+            <div class="document-bottom">
+              <span>Tizim holati<strong>Faol</strong></span>
+              <i class="fa-solid fa-shield-halved"></i>
             </div>
+          </div>
+          <div class="float-card float-one">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span><b>Bulutli saqlash</b><small>Firebase bazasi</small></span>
+          </div>
+          <div class="float-card float-two">
+            <i class="fa-solid fa-check"></i>
+            <span><b>Tezkor ro‘yxat</b><small>Onlayn tizim</small></span>
+          </div>
         </div>
+      </div>
+    </section>
+
+    <section class="stats-section">
+      <div class="container stats-grid">
+        <article class="stat-card">
+          <div class="stat-icon icon-blue"><i class="fa-solid fa-file-lines"></i></div>
+          <div><span>Jami referatlar</span><strong id="statTotal">0</strong></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon icon-green"><i class="fa-solid fa-calendar-day"></i></div>
+          <div><span>Bugun ro‘yxatga olingan</span><strong id="statToday">0</strong></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon icon-orange"><i class="fa-solid fa-users"></i></div>
+          <div><span>Referat topshirgan talabalar</span><strong id="statStudents">0</strong></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="registration">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <span class="section-label">ELEKTRON RO‘YXAT</span>
+            <h2>Referatni ro‘yxatdan o‘tkazish</h2>
+            <p>Quyidagi ma’lumotlarni to‘liq va to‘g‘ri kiriting.</p>
+          </div>
+          <div class="heading-symbol"><i class="fa-solid fa-pen-to-square"></i></div>
+        </div>
+
+        <div class="registration-grid">
+          <div class="panel registration-panel">
+            <div class="panel-heading">
+              <div class="panel-symbol"><i class="fa-solid fa-file-circle-plus"></i></div>
+              <div><h3>Yangi referat</h3><p>Ro‘yxatdan o‘tkazish shakli</p></div>
+            </div>
+
+            <form id="registrationForm">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="courseSelect">Bosqich <em>*</em></label>
+                  <select id="courseSelect" required>
+                    <option value="">Bosqichni tanlang</option>
+                    <option value="1">1-bosqich</option>
+                    <option value="2">2-bosqich</option>
+                    <option value="3">3-bosqich</option>
+                    <option value="4">4-bosqich</option>
+                    <option value="5">5-bosqich</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="groupSelect">Guruh <em>*</em></label>
+                  <select id="groupSelect" required disabled>
+                    <option value="">Avval bosqichni tanlang</option>
+                  </select>
+                </div>
+
+                <div class="field field-full">
+                  <label for="studentSelect">Talabaning F.I.Sh. <em>*</em></label>
+                  <select id="studentSelect" required disabled>
+                    <option value="">Avval guruhni tanlang</option>
+                  </select>
+                </div>
+
+                <div class="field field-full">
+                  <label for="topicInput">Referat mavzusi <em>*</em></label>
+                  <textarea id="topicInput" rows="4" placeholder="Referat mavzusini to‘liq kiriting..." required></textarea>
+                </div>
+
+                <div class="field field-full">
+                  <label for="teacherInput">Mas’ul o‘qituvchi <em>*</em></label>
+                  <input id="teacherInput" type="text" placeholder="O‘qituvchining F.I.Sh." required>
+                </div>
+              </div>
+
+              <div class="form-message" id="formMessage"></div>
+              <button class="button button-primary submit-button" id="submitRegistration" type="submit">
+                <i class="fa-solid fa-cloud-arrow-up"></i> Referatni ro‘yxatdan o‘tkazish
+              </button>
+              <p class="security-note"><i class="fa-solid fa-lock"></i> Ma’lumotlar elektron bazaga saqlanadi.</p>
+            </form>
+          </div>
+
+          <aside class="info-column">
+            <div class="info-card info-dark">
+              <div class="info-icon"><i class="fa-solid fa-circle-info"></i></div>
+              <h3>Ro‘yxatdan o‘tkazish tartibi</h3>
+              <p>Talabaning bosqichi, guruhi va F.I.Sh. to‘g‘ri tanlanishi lozim.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-icon pale-blue"><i class="fa-solid fa-list-check"></i></div>
+              <h3>Ma’lumotlarni tekshiring</h3>
+              <p>Referat mavzusi va mas’ul o‘qituvchi ma’lumotlarini yuborishdan oldin tekshiring.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-icon pale-green"><i class="fa-solid fa-database"></i></div>
+              <h3>Yagona elektron baza</h3>
+              <p>Ro‘yxatga olingan ma’lumotlar Firebase bazasida saqlanadi.</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section registry-section" id="registry">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <span class="section-label">UMUMIY MA’LUMOTLAR</span>
+            <h2>Referatlar elektron reyestri</h2>
+            <p>Ro‘yxatga olingan referat mavzulari.</p>
+          </div>
+          <div class="heading-symbol"><i class="fa-solid fa-table-list"></i></div>
+        </div>
+
+        <div class="panel registry-panel">
+          <div class="registry-tools">
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input id="searchInput" type="search" placeholder="Talaba, mavzu yoki o‘qituvchi bo‘yicha qidirish...">
+            </div>
+            <select id="filterCourse" class="filter-select">
+              <option value="">Barcha bosqichlar</option>
+              <option value="1">1-bosqich</option>
+              <option value="2">2-bosqich</option>
+              <option value="3">3-bosqich</option>
+              <option value="4">4-bosqich</option>
+              <option value="5">5-bosqich</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>№</th>
+                  <th>Reyestr raqami</th>
+                  <th>Talaba F.I.Sh.</th>
+                  <th>Bosqich</th>
+                  <th>Guruh</th>
+                  <th>Referat mavzusi</th>
+                  <th>O‘qituvchi</th>
+                  <th>Sana</th>
+                </tr>
+              </thead>
+              <tbody id="registrationsBody">
+                <tr><td colspan="8" class="empty-cell">Ma’lumotlar yuklanmoqda...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="registry-footer">
+            <span>Jami natijalar: <b id="resultCount">0</b></span>
+            <span class="live-status"><i></i> Jonli yangilanish</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="brand-mark"><i class="fa-solid fa-graduation-cap"></i></div>
+          <div><b>REFERAT PLATFORMASI</b><span>Elektron ro‘yxatga olish tizimi</span></div>
+        </div>
+        <p>Samarqand davlat veterinariya meditsinasi, chorvachilik va biotexnologiyalar universiteti</p>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2027 Referat elektron platformasi</span>
+        <span>Yagona elektron ma’lumotlar bazasi</span>
+      </div>
     </div>
+  </footer>
 
-    <!-- XABARNOMALAR -->
-    <div class="toast-container" id="toastContainer"></div>
+  <!-- ADMIN MODAL -->
+  <div class="modal-overlay" id="adminModal" aria-hidden="true">
+    <div class="admin-modal">
+      <button class="modal-close" id="adminCloseBtn" aria-label="Yopish"><i class="fa-solid fa-xmark"></i></button>
 
-    <!-- FIREBASE KUTUBXONALARI: FAQAT BIR MARTA -->
-    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+      <div id="loginView" class="login-view">
+        <div class="login-icon"><i class="fa-solid fa-user-shield"></i></div>
+        <span class="section-label">XAVFSIZ KIRISH</span>
+        <h2>Administrator paneli</h2>
+        <p class="login-description">Administrator hisobingiz orqali tizimga kiring.</p>
+        <form id="loginForm">
+          <div class="field">
+            <label for="adminLogin">Elektron pochta</label>
+            <input type="email" id="adminLogin" placeholder="Administrator email" required>
+          </div>
+          <div class="field">
+            <label for="adminPassword">Parol</label>
+            <input type="password" id="adminPassword" placeholder="Parolingiz" required>
+          </div>
+          <div class="form-message" id="loginMessage"></div>
+          <button class="button button-primary submit-button" type="submit">Tizimga kirish</button>
+        </form>
+        <p class="security-note"><i class="fa-solid fa-shield-halved"></i> Himoyalangan administrator kirishi</p>
+      </div>
 
-    <!-- ASOSIY JAVASCRIPT -->
-    <script src="./app.js?v=2"></script>
+      <div id="adminView" class="admin-view" hidden>
+        <div class="admin-top">
+          <div><span class="section-label">ADMINISTRATOR</span><h2>Boshqaruv paneli</h2></div>
+          <button class="button button-light" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Chiqish</button>
+        </div>
 
+        <div class="admin-tabs">
+          <button class="admin-tab active" id="studentsTab"><i class="fa-solid fa-users"></i> Talabalar</button>
+          <button class="admin-tab" id="recordsTab"><i class="fa-solid fa-file-lines"></i> Referatlar</button>
+          <button class="admin-tab" id="settingsTab"><i class="fa-solid fa-gear"></i> Sozlamalar</button>
+        </div>
+
+        <section class="admin-panel" id="studentsPanel">
+          <div class="admin-panel-heading">
+            <div><h3>Talabalar bazasi</h3><p>Talabalarni qo‘shish, tahrirlash va boshqarish.</p></div>
+            <div class="admin-count"><b id="adminStudentCount">0</b><span>Talaba</span></div>
+          </div>
+
+          <form id="studentForm">
+            <input type="hidden" id="studentEditId">
+            <div class="form-grid">
+              <div class="field">
+                <label for="adminCourse">Bosqich</label>
+                <select id="adminCourse" required>
+                  <option value="">Tanlang</option>
+                  <option value="1">1-bosqich</option>
+                  <option value="2">2-bosqich</option>
+                  <option value="3">3-bosqich</option>
+                  <option value="4">4-bosqich</option>
+                  <option value="5">5-bosqich</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="adminGroup">Guruh</label>
+                <input id="adminGroup" placeholder="Masalan: Vet-101" required>
+              </div>
+              <div class="field field-full">
+                <label for="adminStudentName">Talabaning F.I.Sh.</label>
+                <input id="adminStudentName" placeholder="Familiya, ism, sharif" required>
+              </div>
+            </div>
+            <div class="admin-form-actions">
+              <button class="button button-primary" id="saveStudentBtn" type="submit"><i class="fa-solid fa-plus"></i> Talaba qo‘shish</button>
+              <button class="button button-light" id="cancelStudentEdit" type="button">Bekor qilish</button>
+            </div>
+          </form>
+
+          <div class="import-box">
+            <div><b><i class="fa-solid fa-file-excel"></i> Excel / CSV orqali yuklash</b><p>Ustunlar: Bosqich, Guruh, F.I.Sh.</p></div>
+            <label class="button button-light" for="importStudentsFile"><i class="fa-solid fa-upload"></i> Fayl tanlash</label>
+            <input type="file" id="importStudentsFile" accept=".xlsx,.xls,.csv" hidden>
+          </div>
+
+          <div class="table-wrap admin-table">
+            <table>
+              <thead><tr><th>№</th><th>Bosqich</th><th>Guruh</th><th>Talaba F.I.Sh.</th><th>Amallar</th></tr></thead>
+              <tbody id="adminStudentsBody"><tr><td colspan="5" class="empty-cell">Ma’lumotlar yuklanmoqda...</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="admin-panel" id="recordsPanel" hidden>
+          <div class="admin-panel-heading">
+            <div><h3>Referatlar boshqaruvi</h3><p>Referatlarni ko‘rish, tahrirlash va o‘chirish.</p></div>
+            <button class="button button-light" id="exportCsvBtn"><i class="fa-solid fa-file-csv"></i> CSV yuklab olish</button>
+          </div>
+          <div class="table-wrap admin-table">
+            <table>
+              <thead><tr><th>№</th><th>Reyestr raqami</th><th>Talaba</th><th>Bosqich</th><th>Guruh</th><th>Mavzu</th><th>O‘qituvchi</th><th>Sana</th><th>Amal</th></tr></thead>
+              <tbody id="adminRecordsBody"><tr><td colspan="9" class="empty-cell">Ma’lumotlar yuklanmoqda...</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="admin-panel" id="settingsPanel" hidden>
+          <div class="admin-panel-heading"><div><h3>Tizim sozlamalari</h3><p>Administrator hisobini boshqarish.</p></div></div>
+          <div class="settings-card">
+            <h3><i class="fa-solid fa-key"></i> Administrator parolini almashtirish</h3>
+            <form id="passwordForm">
+              <div class="field"><label for="currentAdminPassword">Joriy parol</label><input type="password" id="currentAdminPassword" required></div>
+              <div class="field"><label for="newAdminPassword">Yangi parol</label><input type="password" id="newAdminPassword" minlength="6" required></div>
+              <div class="field"><label for="repeatAdminPassword">Yangi parolni takrorlang</label><input type="password" id="repeatAdminPassword" minlength="6" required></div>
+              <div class="form-message" id="passwordMessage"></div>
+              <button class="button button-primary" type="submit">Parolni yangilash</button>
+            </form>
+          </div>
+          <div class="settings-card">
+            <h3><i class="fa-solid fa-database"></i> Firebase ma’lumotlar bazasi</h3>
+            <p id="databaseStatus" class="database-status">Ulanish tekshirilmoqda...</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- FIREBASE -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
