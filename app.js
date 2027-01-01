@@ -18,12 +18,14 @@
         };
     }
 
+    // MA'LUMOTLARNI SAQLASH
     function save() {
         localStorage.setItem(KEY, JSON.stringify(data));
         updateStats();
         renderRegistrations();
     }
 
+    // XAVFSIZ MATN
     function escapeHTML(value) {
         return String(value ?? "").replace(/[&<>"']/g, char => ({
             "&": "&amp;",
@@ -34,16 +36,23 @@
         })[char]);
     }
 
+    // XABAR CHIQARISH
     function notify(message) {
         const toast = $("toast");
+        if (!toast) {
+            alert(message);
+            return;
+        }
+
         toast.textContent = message;
         toast.classList.add("show");
 
         setTimeout(() => {
             toast.classList.remove("show");
-        }, 2500);
+        }, 3500);
     }
 
+    // STATISTIKA
     function updateStats() {
         $("statTotal").textContent = data.registrations.length;
 
@@ -56,6 +65,7 @@
             data.students.length + " ta talaba";
     }
 
+    // GURUHLARNI YANGILASH
     function refreshGroups() {
         const course = $("courseSelect").value;
         const groupSelect = $("groupSelect");
@@ -90,6 +100,7 @@
         groupSelect.disabled = groups.length === 0;
     }
 
+    // TALABALARNI YANGILASH
     function refreshStudents() {
         const course = $("courseSelect").value;
         const group = $("groupSelect").value;
@@ -116,6 +127,7 @@
     $("courseSelect").addEventListener("change", refreshGroups);
     $("groupSelect").addEventListener("change", refreshStudents);
 
+    // REFERAT RO'YXATDAN O'TKAZISH
     $("registrationForm").addEventListener("submit", event => {
         event.preventDefault();
 
@@ -161,6 +173,7 @@
         notify("Referat muvaffaqiyatli ro‘yxatga olindi.");
     });
 
+    // UMUMIY REYESTR
     function renderRegistrations() {
         const body = $("registrationsBody");
         const search = $("searchInput").value.toLowerCase();
@@ -199,6 +212,7 @@
     $("searchInput").addEventListener("input", renderRegistrations);
     $("filterCourse").addEventListener("change", renderRegistrations);
 
+    // ADMIN PANELINI OCHISH
     $("adminOpenBtn").addEventListener("click", () => {
         $("adminModal").classList.remove("hidden");
     });
@@ -213,6 +227,7 @@
         }
     });
 
+    // ADMIN KIRISH
     $("loginForm").addEventListener("submit", event => {
         event.preventDefault();
 
@@ -231,12 +246,14 @@
         }
     });
 
+    // ADMIN PANELIDAN CHIQISH
     $("logoutBtn").addEventListener("click", () => {
         $("adminView").classList.add("hidden");
         $("loginView").classList.remove("hidden");
         $("adminPassword").value = "";
     });
 
+    // ADMIN BO'LIMLARI
     document.querySelectorAll(".tab").forEach(button => {
         button.addEventListener("click", () => {
             document.querySelectorAll(".tab").forEach(b =>
@@ -258,6 +275,7 @@
         updateStats();
     }
 
+    // TALABALAR RO'YXATI
     function renderStudents() {
         const body = $("adminStudentsBody");
 
@@ -274,8 +292,8 @@
                 <td>${escapeHTML(s.name)}</td>
                 <td>
                     <div class="row-actions">
-                        <button data-edit="${s.id}">Tahrirlash</button>
-                        <button class="danger" data-delete="${s.id}">O‘chirish</button>
+                        <button data-edit="${escapeHTML(s.id)}">Tahrirlash</button>
+                        <button class="danger" data-delete="${escapeHTML(s.id)}">O‘chirish</button>
                     </div>
                 </td>
             </tr>
@@ -294,6 +312,7 @@
         });
     }
 
+    // TALABA QO'SHISH
     $("studentForm").addEventListener("submit", event => {
         event.preventDefault();
 
@@ -331,6 +350,7 @@
         notify("Talaba ma’lumoti saqlandi.");
     });
 
+    // TALABANI TAHRIRLASH
     function editStudent(id) {
         const student = data.students.find(s => s.id === id);
         if (!student) return;
@@ -353,6 +373,7 @@
 
     $("cancelStudentEdit").addEventListener("click", resetStudentForm);
 
+    // TALABANI O'CHIRISH
     function deleteStudent(id) {
         if (!confirm("Talabani o‘chirishni tasdiqlaysizmi?")) return;
 
@@ -363,6 +384,7 @@
         notify("Talaba o‘chirildi.");
     }
 
+    // ADMIN REGISTRATSIYALARI
     function renderAdminRecords() {
         const body = $("adminRecordsBody");
 
@@ -381,8 +403,8 @@
                 <td>${escapeHTML(r.date)}</td>
                 <td>
                     <div class="row-actions">
-                        <button data-record-edit="${r.id}">Tahrirlash</button>
-                        <button class="danger" data-record-delete="${r.id}">O‘chirish</button>
+                        <button data-record-edit="${escapeHTML(r.id)}">Tahrirlash</button>
+                        <button class="danger" data-record-delete="${escapeHTML(r.id)}">O‘chirish</button>
                     </div>
                 </td>
             </tr>
@@ -401,6 +423,7 @@
         });
     }
 
+    // REGISTRATSIYANI TAHRIRLASH
     function editRecord(id) {
         const record = data.registrations.find(r => r.id === id);
         if (!record) return;
@@ -424,6 +447,7 @@
         notify("Registratsiya yangilandi.");
     }
 
+    // REGISTRATSIYANI O'CHIRISH
     function deleteRecord(id) {
         if (!confirm("Registratsiyani o‘chirishni tasdiqlaysizmi?")) return;
 
@@ -434,6 +458,7 @@
         notify("Registratsiya o‘chirildi.");
     }
 
+    // CSV EKSPORT
     function downloadCSV(filename, rows) {
         const content = "\uFEFF" + rows.map(row =>
             row.map(value =>
@@ -455,6 +480,7 @@
         URL.revokeObjectURL(url);
     }
 
+    // TALABALAR EKSPORTI
     $("exportStudentsBtn").addEventListener("click", () => {
         downloadCSV("talabalar.csv", [
             ["course", "group", "name"],
@@ -462,6 +488,7 @@
         ]);
     });
 
+    // REGISTRATSIYALAR EKSPORTI
     $("exportRecordsBtn").addEventListener("click", () => {
         downloadCSV("registratsiyalar.csv", [
             ["raqam", "talaba", "bosqich", "guruh", "mavzu", "rahbar", "sana"],
@@ -472,54 +499,164 @@
         ]);
     });
 
+    // EXCEL KUTUBXONASINI YUKLASH
+    async function loadXLSX() {
+        if (window.XLSX) return window.XLSX;
+
+        return new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+
+            script.src =
+                "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+
+            script.onload = () => {
+                if (window.XLSX) {
+                    resolve(window.XLSX);
+                } else {
+                    reject(new Error("Excel kutubxonasi topilmadi."));
+                }
+            };
+
+            script.onerror = () => {
+                reject(new Error("Excel kutubxonasini yuklab bo‘lmadi."));
+            };
+
+            document.head.appendChild(script);
+        });
+    }
+
+    // USTUN NOMLARINI ANIQLASH
+    function normalizeHeader(value) {
+        return String(value ?? "")
+            .toLowerCase()
+            .replace(/[.\s_-]/g, "")
+            .trim();
+    }
+
+    // EXCEL VA CSV IMPORT
+    $("importStudentsFile").accept = ".xlsx,.xls,.csv";
+
     $("importStudentsFile").addEventListener("change", async event => {
         const file = event.target.files[0];
         if (!file) return;
 
-        const text = (await file.text()).replace(/^\uFEFF/, "");
-        const lines = text.split(/\r?\n/).filter(Boolean);
+        try {
+            notify("Fayl o‘qilmoqda...");
 
-        let added = 0;
+            const XLSX = await loadXLSX();
+            const buffer = await file.arrayBuffer();
 
-        lines.forEach((line, index) => {
-            if (index === 0 && /course|bosqich/i.test(line)) return;
+            const workbook = XLSX.read(buffer, {
+                type: "array"
+            });
 
-            const parts = line.split(/[,;]/).map(x =>
-                x.trim().replace(/^"|"$/g, "")
-            );
+            const sheet = workbook.Sheets[workbook.SheetNames[0]];
 
-            if (parts.length < 3) return;
+            const rows = XLSX.utils.sheet_to_json(sheet, {
+                header: 1,
+                defval: ""
+            });
 
-            const [course, group, name] = parts;
+            if (rows.length < 2) {
+                notify("Excel faylida talabalar topilmadi.");
+                return;
+            }
 
-            if (!["1", "2", "3", "4", "5"].includes(course)) return;
-            if (!group || !name) return;
+            const headers = rows[0].map(normalizeHeader);
 
-            const exists = data.students.some(s =>
-                String(s.course) === course &&
-                s.group === group &&
-                s.name.toLowerCase() === name.toLowerCase()
-            );
+            const findColumn = aliases =>
+                headers.findIndex(header => aliases.includes(header));
 
-            if (!exists) {
+            const nameIndex = findColumn([
+                "fish", "fio", "ismfamiliya",
+                "talaba", "name", "talabaningfio"
+            ]);
+
+            const groupIndex = findColumn([
+                "guruh", "group", "guruhraqami"
+            ]);
+
+            const courseIndex = findColumn([
+                "bosqich", "kurs", "course"
+            ]);
+
+            if (
+                nameIndex === -1 ||
+                groupIndex === -1 ||
+                courseIndex === -1
+            ) {
+                notify(
+                    "Ustunlar aniqlanmadi. F.I.Sh., Guruh va Bosqich ustunlari kerak."
+                );
+                return;
+            }
+
+            let added = 0;
+            let duplicate = 0;
+            let invalid = 0;
+
+            rows.slice(1).forEach(row => {
+                const name = String(row[nameIndex] ?? "").trim();
+                const group = String(row[groupIndex] ?? "").trim();
+
+                const rawCourse = String(
+                    row[courseIndex] ?? ""
+                ).trim();
+
+                const courseMatch = rawCourse.match(/[1-5]/);
+                const course = courseMatch ? courseMatch[0] : "";
+
+                if (
+                    !name ||
+                    !group ||
+                    !["1", "2", "3", "4", "5"].includes(course)
+                ) {
+                    invalid++;
+                    return;
+                }
+
+                const exists = data.students.some(s =>
+                    String(s.course) === course &&
+                    String(s.group).toLowerCase() === group.toLowerCase() &&
+                    String(s.name).toLowerCase() === name.toLowerCase()
+                );
+
+                if (exists) {
+                    duplicate++;
+                    return;
+                }
+
                 data.students.push({
                     id: crypto.randomUUID(),
                     course,
                     group,
                     name
                 });
+
                 added++;
-            }
-        });
+            });
 
-        save();
-        renderAdmin();
-        refreshGroups();
+            save();
+            renderAdmin();
+            refreshGroups();
 
-        notify(added + " ta talaba yuklandi.");
+            notify(
+                added + " ta talaba qo‘shildi. " +
+                duplicate + " ta takroriy. " +
+                invalid + " ta noto‘g‘ri qator."
+            );
+
+        } catch (error) {
+            console.error(error);
+            notify(
+                "Faylni o‘qishda xatolik. Internet aloqasini tekshiring."
+            );
+        }
+
         event.target.value = "";
     });
 
+    // ADMIN PAROLINI ALMASHTIRISH
     $("passwordForm").addEventListener("submit", event => {
         event.preventDefault();
 
@@ -539,10 +676,12 @@
         save();
 
         $("passwordForm").reset();
-        $("passwordMessage").textContent = "Parol muvaffaqiyatli almashtirildi.";
+        $("passwordMessage").textContent =
+            "Parol muvaffaqiyatli almashtirildi.";
         $("passwordMessage").className = "message";
     });
 
+    // SAYT ISHGA TUSHISHI
     renderRegistrations();
     updateStats();
 
