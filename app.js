@@ -1,4 +1,3 @@
-
 (() => {
     "use strict";
 
@@ -18,14 +17,15 @@
     };
 
     const ADMIN_UID = "iyqc27l7XMdl4LpkWG2qPv7Tmy32";
-    const ADMIN_EMAIL = "aminovsuhrob@13gmail.com";
+    const ADMIN_EMAIL = "aminovsuhrob13@gmail.com";
     const LEGACY_KEY = "samdvmchbu_referat_v1";
 
-    firebase.initializeApp(firebaseConfig);
+    if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
 
     const auth = firebase.auth();
     const db = firebase.database();
-
     const $ = id => document.getElementById(id);
 
     let currentUser = null;
@@ -161,7 +161,223 @@
     }
 
     // ==========================================
-    // 3. FIREBASE AUTHENTICATION
+    // 3. REGISTRATSIYA MUVAFFAQIYAT OYNASI
+    // ==========================================
+
+    function createSuccessModal() {
+        if ($("registrationSuccessModal")) return;
+
+        const modal = document.createElement("div");
+        modal.id = "registrationSuccessModal";
+
+        modal.innerHTML = `
+            <div class="success-modal-card">
+
+                <div class="success-icon">
+                    ✓
+                </div>
+
+                <h2>Muvaffaqiyatli ro‘yxatdan o‘tdingiz!</h2>
+
+                <p class="success-description">
+                    Sizning referat mavzuingiz ro‘yxatga olindi.
+                </p>
+
+                <div class="success-info">
+                    <span>Talabaning F.I.Sh.</span>
+                    <strong id="successStudentName"></strong>
+                </div>
+
+                <div class="success-number-box">
+                    <span>Registratsiya raqami</span>
+                    <strong id="successRegistrationNumber"></strong>
+                </div>
+
+                <button type="button" id="closeRegistrationSuccess">
+                    Yopish
+                </button>
+
+            </div>
+        `;
+
+        document.body.appendChild(modal);
+
+        $("closeRegistrationSuccess").addEventListener("click", closeSuccessModal);
+
+        modal.addEventListener("click", event => {
+            if (event.target === modal) {
+                closeSuccessModal();
+            }
+        });
+    }
+
+    function closeSuccessModal() {
+        const modal = $("registrationSuccessModal");
+        if (modal) {
+            modal.classList.remove("active");
+        }
+    }
+
+    function showRegistrationSuccess(registration) {
+        createSuccessModal();
+
+        $("successStudentName").textContent = registration.student;
+        $("successRegistrationNumber").textContent = registration.number;
+
+        $("registrationSuccessModal").classList.add("active");
+    }
+
+    // Oyna dizayni
+    const successStyle = document.createElement("style");
+
+    successStyle.textContent = `
+        #registrationSuccessModal {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(10, 25, 45, 0.68);
+            backdrop-filter: blur(5px);
+        }
+
+        #registrationSuccessModal.active {
+            display: flex;
+        }
+
+        .success-modal-card {
+            width: 100%;
+            max-width: 440px;
+            padding: 32px 26px;
+            border-radius: 22px;
+            background: #ffffff;
+            text-align: center;
+            box-shadow: 0 25px 70px rgba(0,0,0,0.22);
+            animation: successAppear 0.25s ease;
+        }
+
+        @keyframes successAppear {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .success-icon {
+            width: 68px;
+            height: 68px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #e7f8ee;
+            color: #16a05d;
+            font-size: 42px;
+            font-weight: 800;
+        }
+
+        .success-modal-card h2 {
+            margin: 0 0 10px;
+            color: #123b70;
+            font-size: 23px;
+            line-height: 1.35;
+        }
+
+        .success-description {
+            margin: 0 0 24px;
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .success-info,
+        .success-number-box {
+            padding: 16px;
+            margin-bottom: 12px;
+            border-radius: 12px;
+            text-align: left;
+        }
+
+        .success-info {
+            background: #f3f7fc;
+        }
+
+        .success-number-box {
+            background: #eaf4ff;
+            border: 1px solid #cfe4ff;
+        }
+
+        .success-info span,
+        .success-number-box span {
+            display: block;
+            margin-bottom: 7px;
+            color: #718096;
+            font-size: 12px;
+        }
+
+        .success-info strong {
+            display: block;
+            color: #123b70;
+            font-size: 16px;
+            overflow-wrap: anywhere;
+        }
+
+        .success-number-box strong {
+            display: block;
+            color: #1768b5;
+            font-size: 24px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        #closeRegistrationSuccess {
+            width: 100%;
+            padding: 14px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 11px;
+            background: #1768b5;
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        #closeRegistrationSuccess:hover {
+            background: #123b70;
+        }
+
+        @media(max-width: 480px) {
+            .success-modal-card {
+                padding: 26px 18px;
+            }
+
+            .success-modal-card h2 {
+                font-size: 20px;
+            }
+
+            .success-number-box strong {
+                font-size: 21px;
+            }
+        }
+    `;
+
+    document.head.appendChild(successStyle);
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            closeSuccessModal();
+        }
+    });
+
+    // ==========================================
+    // 4. FIREBASE AUTHENTICATION
     // ==========================================
 
     auth.onAuthStateChanged(async user => {
@@ -200,7 +416,7 @@
     });
 
     // ==========================================
-    // 4. FIREBASE MA'LUMOTLARINI O'QISH
+    // 5. FIREBASE MA'LUMOTLARINI O'QISH
     // ==========================================
 
     function startDatabaseListeners() {
@@ -254,23 +470,31 @@
     }
 
     // ==========================================
-    // 5. STATISTIKA
+    // 6. STATISTIKA
     // ==========================================
 
     function updateStats() {
-        $("statTotal").textContent = data.registrations.length;
+        if ($("statTotal")) {
+            $("statTotal").textContent = data.registrations.length;
+        }
 
-        $("statToday").textContent =
-            data.registrations.filter(item => item.date === today()).length;
+        if ($("statToday")) {
+            $("statToday").textContent =
+                data.registrations.filter(item => item.date === today()).length;
+        }
 
-        $("statStudents").textContent = data.students.length;
+        if ($("statStudents")) {
+            $("statStudents").textContent = data.students.length;
+        }
 
-        $("adminStudentCount").textContent =
-            data.students.length + " ta talaba";
+        if ($("adminStudentCount")) {
+            $("adminStudentCount").textContent =
+                data.students.length + " ta talaba";
+        }
     }
 
     // ==========================================
-    // 6. BOSQICH, GURUH VA TALABA TANLASH
+    // 7. BOSQICH, GURUH VA TALABA TANLASH
     // ==========================================
 
     function refreshGroups() {
@@ -335,14 +559,18 @@
     $("groupSelect").addEventListener("change", refreshStudents);
 
     // ==========================================
-    // 7. YANGI REGISTRATSIYA
+    // 8. YANGI REGISTRATSIYA
     // ==========================================
 
     $("registrationForm").addEventListener("submit", async event => {
         event.preventDefault();
 
         if (!currentUser) {
-            showMessage("formMessage", "Firebase bilan aloqa mavjud emas.", true);
+            showMessage(
+                "formMessage",
+                "Firebase bilan aloqa mavjud emas.",
+                true
+            );
             return;
         }
 
@@ -351,7 +579,11 @@
         );
 
         if (!student) {
-            showMessage("formMessage", "Talaba ma’lumotini tanlang.", true);
+            showMessage(
+                "formMessage",
+                "Talaba ma’lumotini tanlang.",
+                true
+            );
             return;
         }
 
@@ -359,7 +591,11 @@
         const teacher = $("teacherInput").value.trim();
 
         if (!topic || !teacher) {
-            showMessage("formMessage", "Barcha maydonlarni to‘ldiring.", true);
+            showMessage(
+                "formMessage",
+                "Barcha maydonlarni to‘ldiring.",
+                true
+            );
             return;
         }
 
@@ -367,8 +603,6 @@
         setButtonLoading(button, true, "Ro‘yxatga olinmoqda...");
 
         try {
-            // Oxirgi raqamni Firebase tranzaksiyasi orqali oshirish.
-            // Admin dastlabki sozlashda eski raqamlarni hisobga oladi.
             const counterRef = db.ref("meta/lastNumber");
 
             const result = await counterRef.transaction(current => {
@@ -377,7 +611,9 @@
             });
 
             if (!result.committed) {
-                throw new Error("Registratsiya raqamini olish imkoni bo‘lmadi.");
+                throw new Error(
+                    "Registratsiya raqamini olish imkoni bo‘lmadi."
+                );
             }
 
             const serial = Number(result.snapshot.val());
@@ -390,39 +626,41 @@
                 student: student.name,
                 course: student.course,
                 group: student.group,
-                topic,
-                teacher,
+                topic: topic,
+                teacher: teacher,
                 date: today(),
                 createdAt: firebase.database.ServerValue.TIMESTAMP
             };
 
             const newRef = db.ref("registrations").push();
+
             await newRef.set(registration);
 
+            // Formani tozalash
             $("registrationForm").reset();
             refreshGroups();
 
-            showMessage(
-                "formMessage",
-                "Muvaffaqiyatli ro‘yxatdan o‘tdi! Raqam: " + registration.number
-            );
+            // Talabaga F.I.Sh. va raqam ko‘rsatiladigan oyna
+            showRegistrationSuccess(registration);
 
             notify("Referat muvaffaqiyatli ro‘yxatga olindi.");
 
         } catch (error) {
             console.error("Registration error:", error);
+
             showMessage(
                 "formMessage",
                 "Saqlashda xatolik yuz berdi: " + error.message,
                 true
             );
+
         } finally {
             setButtonLoading(button, false);
         }
     });
 
     // ==========================================
-    // 8. UMUMIY REYESTR
+    // 9. UMUMIY REYESTR
     // ==========================================
 
     function renderRegistrations() {
@@ -467,7 +705,7 @@
     $("filterCourse").addEventListener("change", renderRegistrations);
 
     // ==========================================
-    // 9. ADMIN MODALI
+    // 10. ADMIN MODALI
     // ==========================================
 
     $("adminOpenBtn").addEventListener("click", () => {
@@ -485,7 +723,7 @@
     });
 
     // ==========================================
-    // 10. ADMIN LOGIN
+    // 11. ADMIN LOGIN
     // ==========================================
 
     $("loginForm").addEventListener("submit", async event => {
@@ -496,7 +734,11 @@
         const button = $("loginForm").querySelector('button[type="submit"]');
 
         if (!login || !password) {
-            showMessage("loginMessage", "Login va parolni kiriting.", true);
+            showMessage(
+                "loginMessage",
+                "Login va parolni kiriting.",
+                true
+            );
             return;
         }
 
@@ -516,7 +758,9 @@
                 await auth.signOut();
                 await auth.signInAnonymously();
 
-                throw new Error("Bu hisob administrator hisobiga tegishli emas.");
+                throw new Error(
+                    "Bu hisob administrator hisobiga tegishli emas."
+                );
             }
 
             isAdmin = true;
@@ -547,13 +791,14 @@
                     console.error(authError);
                 }
             }
+
         } finally {
             setButtonLoading(button, false);
         }
     });
 
     // ==========================================
-    // 11. ADMIN LOGOUT
+    // 12. ADMIN LOGOUT
     // ==========================================
 
     $("logoutBtn").addEventListener("click", async () => {
@@ -576,7 +821,7 @@
     });
 
     // ==========================================
-    // 12. ADMIN TABLARI
+    // 13. ADMIN TABLARI
     // ==========================================
 
     document.querySelectorAll(".tab").forEach(button => {
@@ -605,7 +850,7 @@
     }
 
     // ==========================================
-    // 13. TALABALAR RO‘YXATI
+    // 14. TALABALAR RO‘YXATI
     // ==========================================
 
     function renderStudents() {
@@ -625,8 +870,13 @@
                 <td>${escapeHTML(student.name)}</td>
                 <td>
                     <div class="row-actions">
-                        <button type="button" data-edit="${escapeHTML(student.id)}">Tahrirlash</button>
-                        <button type="button" class="danger" data-delete="${escapeHTML(student.id)}">O‘chirish</button>
+                        <button type="button" data-edit="${escapeHTML(student.id)}">
+                            Tahrirlash
+                        </button>
+                        <button type="button" class="danger"
+                            data-delete="${escapeHTML(student.id)}">
+                            O‘chirish
+                        </button>
                     </div>
                 </td>
             </tr>
@@ -646,7 +896,7 @@
     }
 
     // ==========================================
-    // 14. TALABA QO‘SHISH VA TAHRIRLASH
+    // 15. TALABA QO‘SHISH VA TAHRIRLASH
     // ==========================================
 
     $("studentForm").addEventListener("submit", async event => {
@@ -747,7 +997,7 @@
     }
 
     // ==========================================
-    // 15. REGISTRATSIYALARNI ADMINDA KO‘RISH
+    // 16. REGISTRATSIYALARNI ADMINDA KO‘RISH
     // ==========================================
 
     function renderAdminRecords() {
@@ -769,8 +1019,14 @@
                 <td>${escapeHTML(record.date)}</td>
                 <td>
                     <div class="row-actions">
-                        <button type="button" data-record-edit="${escapeHTML(record.id)}">Tahrirlash</button>
-                        <button type="button" class="danger" data-record-delete="${escapeHTML(record.id)}">O‘chirish</button>
+                        <button type="button"
+                            data-record-edit="${escapeHTML(record.id)}">
+                            Tahrirlash
+                        </button>
+                        <button type="button" class="danger"
+                            data-record-delete="${escapeHTML(record.id)}">
+                            O‘chirish
+                        </button>
                     </div>
                 </td>
             </tr>
@@ -838,7 +1094,7 @@
     }
 
     // ==========================================
-    // 16. CSV EKSPORT
+    // 17. CSV EKSPORT
     // ==========================================
 
     function downloadCSV(filename, rows) {
@@ -895,7 +1151,7 @@
     });
 
     // ==========================================
-    // 17. CSV PARSER
+    // 18. CSV PARSER
     // ==========================================
 
     function parseCSVLine(line, delimiter) {
@@ -938,7 +1194,7 @@
     }
 
     // ==========================================
-    // 18. CSV IMPORT
+    // 19. CSV IMPORT
     // ==========================================
 
     $("importStudentsFile").addEventListener("change", async event => {
@@ -1006,13 +1262,14 @@
         } catch (error) {
             console.error(error);
             notify("CSV faylni o‘qishda xatolik yuz berdi.");
+
         } finally {
             event.target.value = "";
         }
     });
 
     // ==========================================
-    // 19. ESKI LOCALSTORAGE MA'LUMOTLARINI KO‘CHIRISH
+    // 20. ESKI LOCALSTORAGE MA'LUMOTLARINI KO‘CHIRISH
     // ==========================================
 
     async function migrateOldData() {
@@ -1114,6 +1371,7 @@
         } catch (error) {
             console.error("Migration error:", error);
             notify("Ko‘chirishda xatolik: " + error.message);
+
         } finally {
             setButtonLoading(button, false);
         }
@@ -1122,7 +1380,7 @@
     $("migrateLocalBtn").addEventListener("click", migrateOldData);
 
     // ==========================================
-    // 20. ESKI REGISTRATSIYA RAQAMLARINI HISOBGA OLISH
+    // 21. ESKI REGISTRATSIYA RAQAMLARINI HISOBGA OLISH
     // ==========================================
 
     async function initializeAdminCounter() {
@@ -1148,14 +1406,18 @@
     }
 
     // ==========================================
-    // 21. ADMIN PAROLINI ALMASHTIRISH
+    // 22. ADMIN PAROLINI ALMASHTIRISH
     // ==========================================
 
     $("passwordForm").addEventListener("submit", async event => {
         event.preventDefault();
 
         if (!isAdmin || !auth.currentUser) {
-            showMessage("passwordMessage", "Admin hisobiga kiring.", true);
+            showMessage(
+                "passwordMessage",
+                "Admin hisobiga kiring.",
+                true
+            );
             return;
         }
 
@@ -1214,7 +1476,7 @@
     });
 
     // ==========================================
-    // 22. DASTLABKI HOLAT
+    // 23. DASTLABKI HOLAT
     // ==========================================
 
     renderRegistrations();
