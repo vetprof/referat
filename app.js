@@ -33,9 +33,10 @@
     let isAdmin = false;
 
     let data = {
-        students: [],
-        registrations: []
-    };
+    students: [],
+    registrations: [],
+    subjects: []
+};
 
     let toastTimer = null;
     let listenersStarted = false;
@@ -112,7 +113,27 @@
             ).trim()
         };
     }
+// ==========================================
+// FAN MA'LUMOTLARINI NORMALIZATSIYA QILISH
+// ==========================================
 
+function normalizeSubject(subject, id) {
+    let courses = subject.courses || [];
+
+    if (!Array.isArray(courses)) {
+        courses = String(courses)
+            .split(",")
+            .map(item => item.trim());
+    }
+
+    return {
+        id: String(id || subject.id || makeId()),
+        name: String(subject.name || subject.title || "").trim(),
+        courses: courses
+            .map(String)
+            .filter(course => ["1", "2", "3", "4", "5"].includes(course))
+    };
+}
     // MUHIM: Firebase kaliti birinchi o'rinda turadi.
     // Admin amallari aynan shu ID orqali bajariladi.
     function normalizeRegistration(record, id) {
@@ -366,6 +387,28 @@ auth.onAuthStateChanged(async user => {
                 setDatabaseStatus("Internet aloqasi uzildi", "offline");
             }
         });
+        
+// ==========================================
+// FANLARNI FIREBASE'DAN YUKLASH
+// ==========================================
+
+db.ref("subjects").on("value", snapshot => {
+    data.subjects = objectToArray(
+        snapshot.val(),
+        normalizeSubject
+    );
+
+    data.subjects.sort((a, b) =>
+        a.name.localeCompare(b.name, "uz")
+    );
+
+    refreshTopics();
+    renderSubjects();
+
+}, error => {
+    console.error("Fanlarni yuklash xatosi:", error);
+    notify("Fanlarni yuklashda xatolik: " + error.message);
+});
 
         db.ref("students").on("value", snapshot => {
             data.students = objectToArray(
@@ -501,9 +544,61 @@ auth.onAuthStateChanged(async user => {
         select.disabled = students.length === 0;
     }
 
-    $("courseSelect")?.addEventListener("change", refreshGroups);
+    $("courseSelect")?.addEventListener("change", () => {
+    refreshGroups();
+    refreshTopics();
+});
     $("groupSelect")?.addEventListener("change", refreshStudents);
+    }
+ 
+// ==========================================
+// TALABA UCHUN FANLARNI CHIQARISH
+// ==========================================
+}
+function refreshTopics() {
+    const course = $("courseSelect")?.value;
+    const topicSelect = $("topicInput");
 
+    if (!topicSelect) return;
+
+    topicSelect.innerHTML = "";
+
+    if (!course) {
+        topicSelect.innerHTML =
+            '<option value="">Avval bosqichni tanlang</option>';
+
+        topicSelect.disabled = true;
+        return;
+    }
+
+    const subjects = data.subjects.filter(subject =>
+        subject.courses.includes(String(course))
+    );
+
+    if (!subjects.length) {
+        topicSelect.innerHTML =
+            '<option value="">Bu bosqich uchun fan kiritilmagan</option>';
+
+        topicSelect.disabled = true;
+        return;
+    }
+
+    topicSelect.innerHTML =
+        '<option value="">Fanni tanlang</option>';
+
+    subjects.forEach(subject => {
+        const option = document.createElement("option");
+
+        option.value = subject.name;
+        option.textContent = subject.name;
+        option.dataset.subjectId = subject.id;
+
+        topicSelect.appendChild(option);
+    });
+
+    topicSelect.disabled = false;
+}
+    
     // ==========================================
     // 8. YANGI REGISTRATSIYA
     // ==========================================
@@ -530,7 +625,22 @@ auth.onAuthStateChanged(async user => {
             return;
         }
 
-        const topic = $("topicInput")?.value.trim();
+        const topicSelect = $("topicInput");
+const topic = topicSelect?.value.trim();
+
+const selectedSubject = data.subjects.find(subject =>
+    subject.name === topic &&
+    subject.courses.includes(String(student.course))
+);
+
+if (!selectedSubject) {
+    showMessage(
+        "formMessage",
+        "Tanlangan bosqich uchun mavjud fanni tanlang.",
+        true
+    );
+    return;
+}
         const teacher = $("teacherInput")?.value.trim();
 
         if (!topic || !teacher) {
@@ -566,7 +676,8 @@ auth.onAuthStateChanged(async user => {
                 student: student.name,
                 course: student.course,
                 group: student.group,
-                topic,
+                topic: selectedSubject.name,
+                subjectId: selectedSubject.id,
                 teacher,
                 date: today(),
                 status: "pending",
@@ -796,13 +907,241 @@ auth.onAuthStateChanged(async user => {
     });
 
     function renderAdmin() {
-        if (!isAdmin) return;
+    if (!isAdmin) return;
 
-        renderStudents();
-        renderAdminRecords();
-        updateStats();
+    renderStudents();
+    renderSubjects();
+    renderAdminRecords();
+    updateStats();
+}
+// ==========================================
+// FANLARNI ADMIN PANELIDA KO'RSATISH
+// ==========================================
+
+function renderSubjects() {
+    const body = $("adminSubjectsBody");
+
+    if (!body) return;
+
+    if ($("adminSubjectCount")) {
+        $("adminSubjectCount").textContent =
+            data.subjects.length + " ta fan";
     }
 
+    if (!data.subjects.length) {
+        body.innerHTML = `
+            <tr>
+                <td colspan="3" class="empty">
+                    Hozircha fanlar kiritilmagan.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    body.innerHTML = data.subjects.map(subject => `
+        <tr>
+            <td>${escapeHTML(subject.name)}</td>
+
+            <td>
+                ${subject.courses.map(course => `
+                    <span class="subject-course-badge">
+                        ${escapeHTML(course)}-bosqich
+                    </span>
+                `).join(" ")}
+            </td>
+
+            <td>
+                <div class="row-actions">
+                    <button
+                        type="button"
+                        data-subject-edit="${escapeHTML(subject.id)}">
+                        Tahrirlash
+                    </button>
+
+                    <button
+                        type="button"
+                        class="danger"
+                        data-subject-delete="${escapeHTML(subject.id)}">
+                        O‘chirish
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join("");
+}
+
+
+// ==========================================
+// FAN QO'SHISH VA TAHRIRLASH
+// ==========================================
+
+$("subjectForm")?.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (!isAdmin || auth.currentUser?.uid !== ADMIN_UID) {
+        notify("Bu amal faqat administrator uchun.");
+        return;
+    }
+
+    const editId = $("subjectEditId").value;
+    const name = $("subjectName").value.trim();
+
+    const courses = [
+        ...document.querySelectorAll(
+            'input[name="subjectCourse"]:checked'
+        )
+    ].map(input => input.value);
+
+    if (!name) {
+        notify("Fan nomini kiriting.");
+        return;
+    }
+
+    if (!courses.length) {
+        notify("Kamida bitta bosqichni tanlang.");
+        return;
+    }
+
+    const duplicate = data.subjects.some(subject =>
+        subject.id !== editId &&
+        subject.name.toLowerCase() === name.toLowerCase()
+    );
+
+    if (duplicate) {
+        notify("Bu fan avval kiritilgan.");
+        return;
+    }
+
+    const id = editId || makeId();
+
+    const subject = {
+        id,
+        name,
+        courses,
+        updatedAt: firebase.database.ServerValue.TIMESTAMP
+    };
+
+    try {
+        await db.ref("subjects/" + id).set(subject);
+
+        resetSubjectForm();
+
+        notify(
+            editId
+                ? "Fan ma’lumoti yangilandi."
+                : "Yangi fan muvaffaqiyatli qo‘shildi."
+        );
+
+    } catch (error) {
+        console.error("Subject save error:", error);
+        notify("Fanni saqlashda xatolik: " + error.message);
+    }
+});
+
+
+// ==========================================
+// FAN TAHRIRLASH
+// ==========================================
+
+function editSubject(id) {
+    if (!isAdmin) return;
+
+    const subject = data.subjects.find(item => item.id === id);
+
+    if (!subject) return;
+
+    $("subjectEditId").value = subject.id;
+    $("subjectName").value = subject.name;
+
+    document.querySelectorAll(
+        'input[name="subjectCourse"]'
+    ).forEach(input => {
+        input.checked = subject.courses.includes(input.value);
+    });
+
+    $("saveSubjectBtn").textContent = "O‘zgarishlarni saqlash";
+    $("cancelSubjectEdit")?.classList.remove("hidden");
+
+    $("subjectForm").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+}
+
+
+// ==========================================
+// FAN FORMASINI TOZALASH
+// ==========================================
+
+function resetSubjectForm() {
+    $("subjectForm")?.reset();
+
+    if ($("subjectEditId")) {
+        $("subjectEditId").value = "";
+    }
+
+    if ($("saveSubjectBtn")) {
+        $("saveSubjectBtn").textContent = "Fanni qo‘shish";
+    }
+
+    $("cancelSubjectEdit")?.classList.add("hidden");
+}
+
+$("cancelSubjectEdit")?.addEventListener(
+    "click",
+    resetSubjectForm
+);
+
+
+// ==========================================
+// FANLARNI O'CHIRISH
+// ==========================================
+
+async function deleteSubject(id) {
+    if (!isAdmin || auth.currentUser?.uid !== ADMIN_UID) {
+        notify("Bu amal faqat administrator uchun.");
+        return;
+    }
+
+    const subject = data.subjects.find(item => item.id === id);
+
+    if (!subject) return;
+
+    const confirmed = confirm(
+        '"' + subject.name +
+        '" fanini o‘chirishni tasdiqlaysizmi?'
+    );
+
+    if (!confirmed) return;
+
+    try {
+        await db.ref("subjects/" + id).remove();
+
+        notify("Fan muvaffaqiyatli o‘chirildi.");
+
+    } catch (error) {
+        console.error("Subject delete error:", error);
+        notify("Fanni o‘chirishda xatolik: " + error.message);
+    }
+
+// ==========================================
+// FANLAR JADVALIDAGI TUGMALAR
+// ==========================================
+
+$("adminSubjectsBody")?.addEventListener("click", event => {
+    const editButton = event.target.closest("[data-subject-edit]");
+    const deleteButton = event.target.closest("[data-subject-delete]");
+
+    if (editButton) {
+        editSubject(editButton.dataset.subjectEdit);
+        return;
+    }
+
+    if (deleteButton) {
+        deleteSubject(deleteButton.dataset.subjectDelete);
+    }
+});
     // ==========================================
     // 14. TALABALAR RO'YXATI
     // ==========================================
