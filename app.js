@@ -1015,60 +1015,64 @@
     }
 
     // =====================================================
-    // 15. FANLARNI ADMIN PANELIDA KO'RSATISH
-    // =====================================================
+// 15. FANLARNI ADMIN PANELIDA KO'RSATISH
+// =====================================================
 
-    function renderSubjects() {
-        const body = $("adminSubjectsBody");
-        if (!body) return;
+function renderSubjects() {
+    const body = $("adminSubjectsBody");
+    if (!body) return;
 
-        if ($("adminSubjectCount")) {
-            $("adminSubjectCount").textContent =
-                data.subjects.length + " ta fan";
-        }
+    if ($("adminSubjectCount")) {
+        $("adminSubjectCount").textContent =
+            data.subjects.length + " ta fan";
+    }
 
-        if (!data.subjects.length) {
-            body.innerHTML = `
-                <tr>
-                    <td colspan="3" class="empty">
-                        Hozircha fanlar kiritilmagan.
-                    </td>
-                </tr>
-            `;
-            return;
-        }
-
-        body.innerHTML = data.subjects.map(subject => `
+    if (!data.subjects.length) {
+        body.innerHTML = `
             <tr>
-                <td>${escapeHTML(subject.name)}</td>
-
-                <td>
-                    ${subject.courses.map(course => `
-                        <span class="subject-course-badge">
-                            ${escapeHTML(course)}-bosqich
-                        </span>
-                    `).join(" ")}
-                </td>
-
-                <td>
-                    <div class="row-actions">
-                        <button
-                            type="button"
-                            data-subject-edit="${escapeHTML(subject.id)}">
-                            Tahrirlash
-                        </button>
-
-                        <button
-                            type="button"
-                            class="danger"
-                            data-subject-delete="${escapeHTML(subject.id)}">
-                            O‘chirish
-                        </button>
-                    </div>
+                <td colspan="4" class="empty">
+                    Hozircha fanlar kiritilmagan.
                 </td>
             </tr>
-        `).join("");
+        `;
+        return;
     }
+
+    body.innerHTML = data.subjects.map((subject, index) => `
+        <tr>
+            <td>${index + 1}</td>
+
+            <td>
+                <strong>${escapeHTML(subject.name)}</strong>
+            </td>
+
+            <td>
+                ${subject.courses.map(course => `
+                    <span class="subject-course-badge">
+                        ${escapeHTML(course)}-bosqich
+                    </span>
+                `).join(" ")}
+            </td>
+
+            <td>
+                <div class="row-actions">
+                    <button
+                        type="button"
+                        data-subject-edit="${escapeHTML(subject.id)}">
+                        Tahrirlash
+                    </button>
+
+                    <button
+                        type="button"
+                        class="danger"
+                        data-subject-delete="${escapeHTML(subject.id)}">
+                        O‘chirish
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join("");
+}
 
     // =====================================================
     // 16. FAN QO'SHISH VA TAHRIRLASH
