@@ -312,49 +312,47 @@
         if (event.key === "Escape") closeSuccessModal();
     });
 
-    // ==========================================
-    // 4. AUTHENTICATION
-    // ==========================================
+    
+// ==========================================
+// 4. AUTHENTICATION
+// ==========================================
 
-    auth.onAuthStateChanged(async user => {
-        currentUser = user;
-        isAdmin = Boolean(user && user.uid === ADMIN_UID);
+auth.onAuthStateChanged(async user => {
+    currentUser = user;
+    isAdmin = Boolean(user && user.uid === ADMIN_UID);
 
-        if (!user) {
-            setDatabaseStatus("Bazaga ulanmagan", "offline");
-            return;
+    if (!user) {
+        setDatabaseStatus("Bazaga ulanmoqda...", "");
+
+        if (!auth.currentUser) {
+            auth.signInAnonymously().catch(error => {
+                console.error("Anonymous authentication:", error);
+                setDatabaseStatus("Ulanishda xatolik", "offline");
+                notify("Firebase anonim kirish sozlamasini tekshiring.");
+            });
         }
 
-        setDatabaseStatus("Firebase bilan bog‘landi", "online");
+        return;
+    }
 
-        if (!listenersStarted) {
-            listenersStarted = true;
-            startDatabaseListeners();
-        }
+    setDatabaseStatus("Firebase bilan bog‘landi", "online");
 
-        if (isAdmin) {
-            $("loginView")?.classList.add("hidden");
-            $("adminView")?.classList.remove("hidden");
+    if (!listenersStarted) {
+        listenersStarted = true;
+        startDatabaseListeners();
+    }
 
-            await initializeAdminCounter();
-            renderAdmin();
-        } else {
-            $("loginView")?.classList.remove("hidden");
-            $("adminView")?.classList.add("hidden");
-        }
-    });
+    if (isAdmin) {
+        $("loginView")?.classList.add("hidden");
+        $("adminView")?.classList.remove("hidden");
 
-    if (!auth.currentUser) {
-    auth.signInAnonymously().catch(error => {
-        console.error("Anonymous authentication:", error);
-        setDatabaseStatus("Ulanishda xatolik", "offline");
-        notify("Firebase anonim kirish sozlamasini tekshiring.");
-    });
-}
-        console.error("Anonymous authentication:", error);
-        setDatabaseStatus("Ulanishda xatolik", "offline");
-        notify("Firebase anonim kirish sozlamasini tekshiring.");
-    });
+        await initializeAdminCounter();
+        renderAdmin();
+    } else {
+        $("loginView")?.classList.remove("hidden");
+        $("adminView")?.classList.add("hidden");
+    }
+});
 
     // ==========================================
     // 5. FIREBASE MA'LUMOTLARINI O'QISH
