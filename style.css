@@ -481,6 +481,10 @@ footer {
     padding: 22px 2px;
 }
 
+/* =========================================
+   ADMINISTRATOR PANELI
+========================================= */
+
 .modal {
     position: fixed;
     inset: 0;
@@ -664,6 +668,106 @@ footer {
     gap: 13px;
 }
 
+/* =========================================
+   YANGI: FANLAR BAZASI
+========================================= */
+
+.subject-form {
+    display: grid;
+    gap: 16px;
+    padding: 17px;
+    margin: 15px 0;
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+
+.subject-form > label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #354a60;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.subject-form > label input {
+    height: 40px;
+}
+
+.subject-course-options {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.subject-course-title {
+    color: #354a60;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.course-checkboxes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.course-checkboxes label {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 12px;
+    background: #fff;
+    border: 1px solid #dce5ee;
+    border-radius: 7px;
+    color: #405369;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.course-checkboxes label:hover {
+    border-color: #8bb8dc;
+    background: #f0f7fd;
+}
+
+.course-checkboxes input {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: #1768b5;
+    cursor: pointer;
+}
+
+.subject-form .actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+#adminSubjectsBody td {
+    vertical-align: middle;
+}
+
+.subject-course-badge {
+    display: inline-block;
+    padding: 5px 8px;
+    margin: 2px;
+    border-radius: 5px;
+    background: #edf6fd;
+    color: #2872ae;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+#adminSubjectCount {
+    color: #8a98a7;
+    font-size: 10px;
+}
+
 .toast {
     position: fixed;
     bottom: 22px;
@@ -686,12 +790,30 @@ footer {
     transform: translateY(0);
 }
 
+/* =========================================
+   MOSLASHUVCHAN EKRANLAR
+========================================= */
+
 @media(max-width:800px) {
-    .layout { grid-template-columns: 1fr; }
-    .hero { padding: 30px; }
-    .stats { gap: 9px; }
-    .stat { padding: 13px; }
-    .student-form { grid-template-columns: 1fr 1fr; }
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .hero {
+        padding: 30px;
+    }
+
+    .stats {
+        gap: 9px;
+    }
+
+    .stat {
+        padding: 13px;
+    }
+
+    .student-form {
+        grid-template-columns: 1fr 1fr;
+    }
 }
 
 @media(max-width:650px) {
@@ -711,24 +833,99 @@ footer {
         line-height: 1.4;
     }
 
-    .container { padding: 0 13px; }
-    .hero { padding: 25px 21px; }
-    .hero-art { display: none; }
-    .hero h1 { font-size: 30px; }
-    .stats { grid-template-columns: 1fr; }
-    .panel { padding: 17px; }
-    .heading { align-items: flex-start; flex-direction: column; }
-    .fields { grid-template-columns: 1fr; }
-    .fields label.wide { grid-column: auto; }
-    .form-foot { align-items: flex-start; flex-direction: column; }
-    .form-foot button { width: 100%; }
-    .tools { flex-direction: column; width: 100%; }
-    .tools input, .tools select { width: 100%; }
-    .student-form { grid-template-columns: 1fr; }
-    .student-form label, .student-form .actions { grid-column: auto; }
-    .admin-title { align-items: flex-start; flex-direction: column; }
-    .migration-box { align-items: flex-start; flex-direction: column; }
-    .modal { padding: 8px; }
-    .modal-card { padding: 17px; max-height: 96vh; }
-    footer { gap: 10px; flex-direction: column; }
+    .container {
+        padding: 0 13px;
+    }
+
+    .hero {
+        padding: 25px 21px;
+    }
+
+    .hero-art {
+        display: none;
+    }
+
+    .hero h1 {
+        font-size: 30px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .panel {
+        padding: 17px;
+    }
+
+    .heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .fields {
+        grid-template-columns: 1fr;
+    }
+
+    .fields label.wide {
+        grid-column: auto;
+    }
+
+    .form-foot {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .form-foot button {
+        width: 100%;
+    }
+
+    .tools {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .tools input, .tools select {
+        width: 100%;
+    }
+
+    .student-form {
+        grid-template-columns: 1fr;
+    }
+
+    .student-form label, .student-form .actions {
+        grid-column: auto;
+    }
+
+    .admin-title {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .migration-box {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .course-checkboxes {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .subject-form .actions button {
+        flex: 1;
+    }
+
+    .modal {
+        padding: 8px;
+    }
+
+    .modal-card {
+        padding: 17px;
+        max-height: 96vh;
+    }
+
+    footer {
+        gap: 10px;
+        flex-direction: column;
+    }
 }
