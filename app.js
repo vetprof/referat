@@ -1381,7 +1381,13 @@ async function readStudentFile(file) {
             decodedText = new TextDecoder("windows-1251").decode(buffer);
         }
 
-        return parseStudentCSV(decodedText);
+        console.log("CSV O‘QILGAN MATN:", decodedText.slice(0, 1000));
+
+const parsedRows = parseStudentCSV(decodedText);
+
+console.log("CSV PARSE NATIJASI:", parsedRows.slice(0, 5));
+
+return parsedRows;
     }
 
     throw new Error("XLSX, XLS, CSV yoki TXT fayl tanlang.");
