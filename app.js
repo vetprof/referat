@@ -1338,80 +1338,95 @@ async function deleteRecord(id) {
     }
 
     // ==========================================
-    // 23. EXCEL/CSV FAYLINI O'QISH
-    // ==========================================
+// 23. EXCEL/CSV FAYLINI O'QISH
+// ==========================================
 
-    async function readStudentFile(file) {
-        const extension = file.name.split(".").pop().toLowerCase();
+async function readStudentFile(file) {
+    const extension = file.name.split(".").pop().toLowerCase();
 
-        if (["xlsx", "xls"].includes(extension)) {
-            const XLSX = await loadXlsxLibrary();
-            const buffer = await file.arrayBuffer();
+    if (["xlsx", "xls"].includes(extension)) {
+        const XLSX = await loadXlsxLibrary();
+        const buffer = await file.arrayBuffer();
 
-            const workbook = XLSX.read(buffer, {
-                type: "array"
-            });
+        const workbook = XLSX.read(buffer, {
+            type: "array"
+        });
 
-            const sheetName = workbook.SheetNames[0];
+        const sheetName = workbook.SheetNames[0];
 
-            if (!sheetName) {
-                throw new Error("Excel faylida jadval topilmadi.");
+        if (!sheetName) {
+            throw new Error("Excel faylida jadval topilmadi.");
+        }
+
+        return XLSX.utils.sheet_to_json(
+            workbook.Sheets[sheetName],
+            {
+                header: 1,
+                defval: "",
+                raw: false
             }
+        );
+    }
 
-            return XLSX.utils.sheet_to_json(
-                workbook.Sheets[sheetName],
-                {
-                    header: 1,
-                    defval: "",
-                    raw: false
-                }
-            );
+    if (extension === "csv" || extension === "txt") {
+        const buffer = await file.arrayBuffer();
+
+        let decodedText;
+
+        try {
+            decodedText = new TextDecoder("utf-8", {
+                fatal: true
+            }).decode(buffer);
+        } catch (error) {
+            decodedText = new TextDecoder("windows-1251").decode(buffer);
         }
 
-        if (extension === "csv" || extension === "txt") {
-            return parseStudentCSV(await file.text());
-        }
-
-        throw new Error("XLSX, XLS, CSV yoki TXT fayl tanlang.");
+        return parseStudentCSV(decodedText);
     }
 
-    // ==========================================
-    // 24. TALABA MA'LUMOTLARINI TOZALASH
-    // ==========================================
+    throw new Error("XLSX, XLS, CSV yoki TXT fayl tanlang.");
+}
+    
+    
+// ==========================================
+// 24. TALABA MA'LUMOTLARINI TOZALASH
+// ==========================================
 
-    function cleanImportedName(value) {
-        let name = String(value || "").trim();
+function cleanImportedName(value) {
+    let name = String(value ?? "").trim();
 
-        name = name
-            .replace(/\s+/g, " ")
-            .replace(/[ʻʼ`‘’]/g, "'")
-            .replace(/OФGФLI/gi, "O'G'LI")
-            .replace(/O G LI/gi, "O'G'LI");
+    name = name
+        .replace(/\s+/g, " ")
+        // O'zbekcha apostroflarni saqlash va bir xillashtirish
+        .replace(/[ʻʼ`‘’]/g, "‘")
+        // Noto'g'ri bo'shliqlarni tiklash
+        .replace(/O\s+G\s+LI/gi, "O‘G‘LI")
+        .replace(/O‘\s*G‘\s*LI/gi, "O‘G‘LI");
 
-        return name;
+    return name;
+}
+
+function cleanImportedGroup(value) {
+    return String(value ?? "")
+        .trim()
+        .replace(/\.0$/, "");
+}
+
+function getImportedCourse(courseValue, groupValue) {
+    const courseText = String(courseValue ?? "").trim();
+    const courseMatch = courseText.match(/^[1-5](?:\D|$)/);
+
+    if (courseMatch) {
+        return courseMatch[0].match(/[1-5]/)[0];
     }
 
-    function cleanImportedGroup(value) {
-        return String(value ?? "")
-            .trim()
-            .replace(/\.0$/, "");
-    }
+    const group = cleanImportedGroup(groupValue);
+    const groupMatch = group.match(/^([1-5])\d{2}$/);
 
-    function getImportedCourse(courseValue, groupValue) {
-        const courseText = String(courseValue ?? "").trim();
-        const courseMatch = courseText.match(/^[1-5](?:\D|$)/);
+    if (groupMatch) return groupMatch[1];
 
-        if (courseMatch) {
-            return courseMatch[0].match(/[1-5]/)[0];
-        }
-
-        const group = cleanImportedGroup(groupValue);
-        const groupMatch = group.match(/^([1-5])\d{2}$/);
-
-        if (groupMatch) return groupMatch[1];
-
-        return "";
-    }
+    return "";
+}
 
     // ==========================================
     // 25. USTUNLARNI ANIQLASH
